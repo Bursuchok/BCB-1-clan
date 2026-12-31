@@ -49,36 +49,29 @@ def award_title_once_per_week(leaders_map, title_cycle, week_key, player, awarde
 
 
 def build_clan_week_record(period, players):
+    active_players = [p for p in players if int(p.get("weekly_battles", 0) or 0) > 0]
     total_battles = 0
-    total_dmg = 0
-    total_wins = 0
     total_score = 0
-    week_afk_sum = 0
-    total_afk_sum = 0
-    total_all_battles = 0
 
-    for p in players:
+    for p in active_players:
         wb = int(p.get("weekly_battles", 0) or 0)
         wd = int(p.get("weekly_dmg", 0) or 0)
         ww = int(p.get("weekly_wins", 0) or 0)
         total_battles += wb
-        total_dmg += wd
-        total_wins += ww
         total_score += wb + wd + ww
-        week_afk_sum += int(p.get("week_afk_days", 0) or 0)
-        total_afk_sum += int(p.get("total_afk_days", 0) or 0)
-        total_all_battles += int(p.get("battles", 0) or 0)
+
+    top_player = (
+        max(active_players, key=lambda x: int(x.get("weekly_battles", 0) or 0))
+        if active_players
+        else None
+    )
 
     return {
         "period": period or "—",
-        "players_count": len(players),
+        "players_count": len(active_players),
         "total_score": total_score,
         "weekly_battles": total_battles,
-        "weekly_dmg": total_dmg,
-        "weekly_wins": total_wins,
-        "week_afk_days": week_afk_sum,
-        "total_afk_days": total_afk_sum,
-        "battles": total_all_battles,
+        "best_player": top_player.get("nickname", "—") if top_player else "—",
     }
 
 
