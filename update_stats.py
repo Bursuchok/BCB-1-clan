@@ -1,80 +1,155 @@
 import json
 import os
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 APP_ID = os.environ.get("WG_APP_ID", "")
 CLAN_TAG = "BCB-1"
 API_BASE = "https://api.wotblitz.eu/wotb"
 
+
 def fetch_json(url):
-    with urllib.request.urlopen(url) as resp:
+    with urllib.request.urlopen(url, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def get_monday_window(now_utc):
+    monday = (now_utc - timedelta(days=now_utc.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    next_monday = monday + timedelta(days=7)
+    key = monday.strftime("%Y-%m-%d")
+    period = f"{monday.strftime('%d.%m')} – {next_monday.strftime('%d.%m.%Y')}"
+    return key, period
+
 
 def main():
     if not APP_ID:
         print("WG_APP_ID не задано. Пропускаємо оновлення.")
         return
 
-    # 1. Знаходимо clan_id за тегом
+    now_utc = datetime.now(timezone.utc)
+    monday_key, period = get_monday_window(now_utc)
+
+    old_data = {}
+    if os.path.exists("data.json"):
+        with open("data.json", "r", encoding="utf-8") as f:
+            old_data = json.load(f)
+
+    baseline = old_data.get("week_baseline", {"monday_key": "", "snapshots": {}})
+    prev_monday_key = baseline.get("monday_key", "")
+    prev_snapshots = baseline.get("snapshots", {})
+    last_week = old_data.get("last_week", {"period": "", "players": []})
+
     clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
-    clans = clan_search.get("data", [])
-    clan = next((c for c in clans if c.get("tag", "").upper() == CLAN_TAG.upper()), None)
+    clan = next(
+        (c for c in clan_search.get("data", []) if c.get("tag", "").upper() == CLAN_TAG.upper()),
+        None,
+    )
     if not clan:
         raise ValueError(f"Клан [{CLAN_TAG}] не знайдено")
     clan_id = clan["clan_id"]
 
-    # 2. Отримуємо список учасників клану
-    clan_info = fetch_json(f"{API_BASE}/clans/info/?application_id={APP_ID}&clan_id={clan_id}&extra=members")
-    members = clan_info["data"][str(clan_id)]["members"]
-    member_ids = [str(m) for m in members.keys()]
+    clan_info = fetch_json(
+        f"{API_BASE}/clans/info/?application_id={APP_ID}&clan_id={clan_id}&extra=members"
+    )
+    members_raw = clan_info["data"][str(clan_id)]["members"]
+    member_ids = [str(mid) for mid in members_raw.keys()]
 
-    # 3. Завантажуємо попередні дані для розрахунку приросту
-    prev_battles = {}
-    if os.path.exists("data.json"):
-        with open("data.json", "r", encoding="utf-8") as f:
-            old = json.load(f)
-            for p in old.get("players", []):
-                prev_battles[p["nickname"]] = p["battles"]
-
-    # 4. Отримуємо статистику гравців (пакетами по 100)
-    players = []
+    stats_map = {}
     for i in range(0, len(member_ids), 100):
-        batch = ",".join(member_ids[i:i+100])
-        stats_data = fetch_json(f"{API_BASE}/account/info/?application_id={APP_ID}&account_id={batch}")
-        for aid, info in stats_data.get("data", {}).items():
+        batch = ",".join(member_ids[i : i + 100])
+        res = fetch_json(f"{API_BASE}/account/info/?application_id={APP_ID}&account_id={batch}")
+        for aid, info in res.get("data", {}).items():
+            if info:
+                stats_map[str(aid)] = info
+
+    if prev_monday_key and prev_monday_key != monday_key:
+        prev_current = old_data.get("current_week", {})
+        if prev_current.get("players"):
+            last_week = {
+                "period": prev_current.get("period", prev_monday_key),
+                "players": prev_current["players"],
+            }
+        prev_snapshots = {}
+
+    if not prev_snapshots:
+        for aid in member_ids:
+            info = stats_map.get(aid)
             if not info:
                 continue
-            nick = info["nickname"]
-            role = members.get(aid, {}).get("role_i18n", "")
-            all_stats = info.get("statistics", {}).get("all", {})
-            battles = all_stats.get("battles", 0)
-            wins = all_stats.get("wins", 0)
-            dmg = all_stats.get("damage_dealt", 0)
+            all_s = info.get("statistics", {}).get("all", {})
+            prev_snapshots[aid] = {
+                "battles": all_s.get("battles", 0),
+                "wins": all_s.get("wins", 0),
+                "damage_dealt": all_s.get("damage_dealt", 0),
+            }
 
-            winrate = (wins / battles * 100) if battles > 0 else 0.0
-            avg_dmg = round(dmg / battles) if battles > 0 else 0
-            weekly_battles = max(0, battles - prev_battles.get(nick, battles))
+    current_players = []
+    members_list = []
 
-            players.append({
-                "nickname": nick,
-                "role": role,
-                "battles": battles,
-                "weekly_battles": weekly_battles,
-                "winrate": round(winrate, 2),
-                "avg_dmg": avg_dmg
-            })
+    for aid in member_ids:
+        info = stats_map.get(aid)
+        if not info:
+            continue
+        meta = members_raw.get(aid, {})
+        all_s = info.get("statistics", {}).get("all", {})
 
-    players.sort(key=lambda x: x["weekly_battles"], reverse=True)
+        battles = all_s.get("battles", 0)
+        wins = all_s.get("wins", 0)
+        dmg = all_s.get("damage_dealt", 0)
+        survived = all_s.get("survived_battles", 0)
+        nick = info.get("nickname", aid)
+        role = meta.get("role_i18n") or meta.get("role", "")
+
+        base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
+        w_battles = max(0, battles - base.get("battles", battles))
+        w_wins = max(0, wins - base.get("wins", wins))
+        w_dmg = dmg - base.get("damage_dealt", dmg)
+
+        current_players.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "battles": battles,
+            "weekly_battles": w_battles,
+            "weekly_wins": w_wins,
+            "weekly_dmg": w_dmg,
+        })
+
+        members_list.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "battles": battles,
+            "winrate": round((wins / battles * 100) if battles > 0 else 0.0, 2),
+            "avg_dmg": round(dmg / battles) if battles > 0 else 0,
+            "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
+            "joined_at": meta.get("joined_at", 0),
+            "last_battle_time": info.get("last_battle_time", 0),
+        })
+
+    current_players.sort(key=lambda x: x["weekly_battles"], reverse=True)
+    members_list.sort(key=lambda x: x["battles"], reverse=True)
 
     output = {
-        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "players": players
+        "updated_at": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+        "week_baseline": {
+            "monday_key": monday_key,
+            "snapshots": prev_snapshots,
+        },
+        "current_week": {
+            "period": period,
+            "players": current_players,
+        },
+        "last_week": last_week,
+        "members": members_list,
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"Оновлено статистику для {len(players)} гравців.")
+    print(f"Оновлено {len(members_list)} учасників. Період: {period}")
+
 
 if __name__ == "__main__":
     main()
