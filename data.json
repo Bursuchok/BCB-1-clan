@@ -1,456 +1,238 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Клан [BCB-1] — Активність і склад</title>
-  <style>
-    :root {
-      --bg: #0f1216;
-      --card: #1a1f26;
-      --card-2: #14181e;
-      --accent: #f39c12;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --border: #2d333b;
-      --green: #2ea043;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1180px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 20px; }
-    h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 1px; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
-
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;
-    }
-    .tab-btn.active { background: var(--accent); color: #0f1216; border-color: var(--accent); }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .section-title { font-size: 1.15rem; margin: 24px 0 12px; color: var(--accent); }
-    .leader-card {
-      background: linear-gradient(135deg, #241f14, var(--card));
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .leader-label { font-size: 0.8rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-    .leader-name { font-size: 1.4rem; font-weight: 700; }
-    .leader-stat { font-size: 1.1rem; color: var(--green); font-weight: 700; }
-
-    .controls { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    input, select {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 14px; border-radius: 8px; outline: none;
-    }
-    input { flex: 1; min-width: 220px; max-width: 340px; }
-    input:focus, select:focus { border-color: var(--accent); }
-
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { background: var(--card-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; user-select: none; }
-    th:hover { color: var(--text); }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.03); }
-    .pos { color: var(--green); font-weight: 700; }
-    .empty { text-align: center; color: var(--muted); padding: 24px; }
-
-    .role-badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: #2d333b;
-      color: #c9d1d9;
-      margin-left: 6px;
-      border: 1px solid #3d444d;
-    }
-    .role-leader {
-      background: rgba(243, 156, 18, 0.18);
-      border-color: #f39c12;
-      color: #ffd37a;
-      font-weight: 700;
-    }
-    .role-deputy {
-      background: rgba(88, 166, 255, 0.18);
-      border-color: #58a6ff;
-      color: #b6dcff;
-      font-weight: 700;
-    }
-    .role-custom {
-      background: rgba(188, 140, 255, 0.18);
-      border-color: #bc8cff;
-      color: #ead8ff;
-      font-weight: 600;
-    }
-
-    .nick-chip {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-    }
-    .tier-0 { background: #14181e; color: #c9d1d9; }
-    .tier-1 { background: #2a2e35; border-color: #6e7681; color: #e6edf3; }
-    .tier-2 { background: linear-gradient(90deg, #1b3248, #22476b); border-color: #58a6ff; color: #d8ecff; }
-    .tier-3 { background: linear-gradient(90deg, #2f1f47, #4a2a6b); border-color: #bc8cff; color: #f3e8ff; }
-    .tier-4 { background: linear-gradient(90deg, #422b0f, #6e4512); border-color: #f39c12; color: #fff3d6; }
-    .tier-5 { background: linear-gradient(90deg, #4d1616, #8f2319); border-color: #ff7b72; color: #ffe4e1; }
-    .tier-6 {
-      background: linear-gradient(270deg, #ff5e00, #ffd700, #ff0080, #7928ca, #00dfd8);
-      background-size: 300% 300%;
-      border-color: #ffd700;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-      box-shadow: 0 0 12px rgba(255, 215, 0, 0.55);
-      animation: epicGlow 6s ease infinite;
-    }
-    @keyframes epicGlow {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    .title-count { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Клан [BCB-1]</h1>
-      <div class="meta" id="meta-line">Завантаження даних...</div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="weekly">Результати тижня</button>
-      <button class="tab-btn" data-tab="members">Учасники</button>
-      <button class="tab-btn" data-tab="leaders">Leaders</button>
-    </div>
-
-    <section class="tab-panel active" id="tab-weekly">
-      <div class="leader-card" id="leader-box" style="display:none;">
-        <div>
-          <div class="leader-label">Найактивніший Бурсучок</div>
-          <div class="leader-name" id="leader-name">—</div>
-        </div>
-        <div class="leader-stat" id="leader-stat">+0 боїв</div>
-      </div>
-
-      <div class="controls">
-        <input type="text" id="search-weekly" placeholder="Пошук гравця...">
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th data-sort-w="nickname">Нікнейм</th>
-              <th data-sort-w="weekly_battles">Боїв за тиждень ▾</th>
-              <th data-sort-w="weekly_dmg">Приріст урону</th>
-              <th data-sort-w="weekly_wins">Перемог за тиждень</th>
-              <th data-sort-w="week_afk_days">Днів без боїв (тиждень)</th>
-              <th data-sort-w="total_afk_days">Днів без боїв (загалом)</th>
-              <th data-sort-w="battles">Всього боїв</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-current"></tbody>
-        </table>
-      </div>
-
-      <h2 class="section-title" id="last-week-title">Результат минулого тижня</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Нікнейм</th>
-              <th>Боїв за тиждень</th>
-              <th>Приріст урону</th>
-              <th>Перемог за тиждень</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-last"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-members">
-      <div class="controls">
-        <input type="text" id="search-members" placeholder="Пошук у складі клану...">
-        <select id="role-filter">
-          <option value="">Усі ролі</option>
-        </select>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th data-sort-m="nickname">Нікнейм</th>
-              <th data-sort-m="battles">Боїв</th>
-              <th data-sort-m="winrate">Перемоги %</th>
-              <th data-sort-m="avg_dmg">Сер. урон</th>
-              <th data-sort-m="survival_rate">Виживання %</th>
-              <th data-sort-m="week_afk_days">АФК за тиждень</th>
-              <th data-sort-m="total_afk_days">АФК загалом</th>
-              <th data-sort-m="joined_at">У клані з</th>
-              <th data-sort-m="last_battle_time">Останній бій</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-members"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-leaders">
-      <div class="controls">
-        <input type="text" id="search-leaders" placeholder="Пошук у рейтингу лідерів...">
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Гравець</th>
-              <th>Титул Найактивнішого Бурсучка</th>
-              <th>У клані з</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-leaders"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    let state = null;
-    let wSort = { key: 'weekly_battles', asc: false };
-    let mSort = { key: 'battles', asc: false };
-
-    function fmtDate(ts) {
-      if (!ts) return '—';
-      const d = new Date(ts * 1000);
-      return d.toISOString().slice(0, 10);
-    }
-
-    function getTierClass(count) {
-      if (count >= 100) return 'tier-6';
-      if (count >= 50) return 'tier-5';
-      if (count >= 25) return 'tier-4';
-      if (count >= 10) return 'tier-3';
-      if (count >= 3) return 'tier-2';
-      if (count >= 1) return 'tier-1';
-      return 'tier-0';
-    }
-
-    function renderRoleBadge(m) {
-      const role = (m.role || '').trim();
-      if (!role) return '';
-      const key = (m.role_key || role).toLowerCase();
-      let cls = 'role-badge';
-      if (key.includes('лідер') || key.includes('commander')) cls += ' role-leader';
-      else if (key.includes('заступ') || key.includes('executive') || key.includes('deputy')) cls += ' role-deputy';
-      else if (m.role_key && !['commander', 'executive_officer', 'combat_officer', 'personnel_officer', 'private', 'recruit'].includes(key)) {
-        cls += ' role-custom';
+{
+  "updated_at": "Тестовий знімок (привиди)",
+  "custom_roles": {
+    "900001": "Лідер",
+    "900002": "Заступник",
+    "900003": "Польовий командир",
+    "900004": "Вербувальник"
+  },
+  "afk_tracker": {},
+  "week_baseline": {
+    "monday_key": "2026-12-28",
+    "snapshots": {}
+  },
+  "current_week": {
+    "period": "28.12 – 04.01.2027",
+    "players": [
+      {
+        "account_id": "900001",
+        "nickname": "Ghost_Epic100",
+        "role": "Лідер",
+        "role_key": "лідер",
+        "battles": 54210,
+        "weekly_battles": 312,
+        "weekly_wins": 195,
+        "weekly_dmg": 640000,
+        "week_afk_days": 0,
+        "total_afk_days": 2
+      },
+      {
+        "account_id": "900002",
+        "nickname": "Ghost_Ruby",
+        "role": "Заступник",
+        "role_key": "заступник",
+        "battles": 38900,
+        "weekly_battles": 240,
+        "weekly_wins": 139,
+        "weekly_dmg": 490000,
+        "week_afk_days": 1,
+        "total_afk_days": 5
+      },
+      {
+        "account_id": "900003",
+        "nickname": "Ghost_Gold",
+        "role": "Польовий командир",
+        "role_key": "польовий командир",
+        "battles": 21500,
+        "weekly_battles": 148,
+        "weekly_wins": 84,
+        "weekly_dmg": 275000,
+        "week_afk_days": 0,
+        "total_afk_days": 9
+      },
+      {
+        "account_id": "900004",
+        "nickname": "Ghost_Violet",
+        "role": "Вербувальник",
+        "role_key": "вербувальник",
+        "battles": 14200,
+        "weekly_battles": 79,
+        "weekly_wins": 41,
+        "weekly_dmg": 130000,
+        "week_afk_days": 2,
+        "total_afk_days": 14
+      },
+      {
+        "account_id": "900005",
+        "nickname": "Ghost_Blue",
+        "role": "Recruit",
+        "role_key": "recruit",
+        "battles": 8600,
+        "weekly_battles": 34,
+        "weekly_wins": 18,
+        "weekly_dmg": 55000,
+        "week_afk_days": 3,
+        "total_afk_days": 19
+      },
+      {
+        "account_id": "900006",
+        "nickname": "Ghost_Gray",
+        "role": "Recruit",
+        "role_key": "recruit",
+        "battles": 4300,
+        "weekly_battles": 12,
+        "weekly_wins": 6,
+        "weekly_dmg": 19000,
+        "week_afk_days": 4,
+        "total_afk_days": 27
+      },
+      {
+        "account_id": "900007",
+        "nickname": "Ghost_Zero",
+        "role": "Recruit",
+        "role_key": "recruit",
+        "battles": 1200,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 5,
+        "total_afk_days": 41
       }
-      return `<span class="${cls}">${role}</span>`;
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    async function loadData() {
-      try {
-        const res = await fetch('data.json?t=' + Date.now());
-        state = await res.json();
-        const period = state.current_week?.period || 'Поточний тиждень';
-        document.getElementById('meta-line').textContent =
-          `Оновлено: ${state.updated_at || '—'} · Період: ${period}`;
-
-        const lastPeriod = state.last_week?.period;
-        if (lastPeriod) {
-          document.getElementById('last-week-title').textContent = `Результат минулого тижня (${lastPeriod})`;
-        }
-
-        populateRoles();
-        renderCurrentWeek();
-        renderLastWeek();
-        renderMembers();
-        renderLeaders();
-      } catch (e) {
-        document.getElementById('meta-line').textContent = 'Не вдалося завантажити data.json';
+    ]
+  },
+  "last_week": {
+    "period": "21.12 – 28.12.2026",
+    "players": [
+      {
+        "account_id": "900001",
+        "nickname": "Ghost_Epic100",
+        "weekly_battles": 290,
+        "weekly_dmg": 580000,
+        "weekly_wins": 171
+      },
+      {
+        "account_id": "900002",
+        "nickname": "Ghost_Ruby",
+        "weekly_battles": 205,
+        "weekly_dmg": 410000,
+        "weekly_wins": 118
       }
+    ]
+  },
+  "leaders": {
+    "900001": { "nickname": "Ghost_Epic100", "count": 105 },
+    "900002": { "nickname": "Ghost_Ruby", "count": 58 },
+    "900003": { "nickname": "Ghost_Gold", "count": 31 },
+    "900004": { "nickname": "Ghost_Violet", "count": 14 },
+    "900005": { "nickname": "Ghost_Blue", "count": 5 },
+    "900006": { "nickname": "Ghost_Gray", "count": 1 },
+    "900007": { "nickname": "Ghost_Zero", "count": 0 }
+  },
+  "members": [
+    {
+      "account_id": "900001",
+      "nickname": "Ghost_Epic100",
+      "role": "Лідер",
+      "role_key": "лідер",
+      "battles": 54210,
+      "winrate": 61.4,
+      "avg_dmg": 2480,
+      "survival_rate": 38.2,
+      "joined_at": 1672531200,
+      "last_battle_time": 1767139200,
+      "leader_wins": 105,
+      "week_afk_days": 0,
+      "total_afk_days": 2
+    },
+    {
+      "account_id": "900002",
+      "nickname": "Ghost_Ruby",
+      "role": "Заступник",
+      "role_key": "заступник",
+      "battles": 38900,
+      "winrate": 57.8,
+      "avg_dmg": 2120,
+      "survival_rate": 34.5,
+      "joined_at": 1688169600,
+      "last_battle_time": 1767052800,
+      "leader_wins": 58,
+      "week_afk_days": 1,
+      "total_afk_days": 5
+    },
+    {
+      "account_id": "900003",
+      "nickname": "Ghost_Gold",
+      "role": "Польовий командир",
+      "role_key": "польовий командир",
+      "battles": 21500,
+      "winrate": 54.2,
+      "avg_dmg": 1790,
+      "survival_rate": 31.0,
+      "joined_at": 1704067200,
+      "last_battle_time": 1766966400,
+      "leader_wins": 31,
+      "week_afk_days": 0,
+      "total_afk_days": 9
+    },
+    {
+      "account_id": "900004",
+      "nickname": "Ghost_Violet",
+      "role": "Вербувальник",
+      "role_key": "вербувальник",
+      "battles": 14200,
+      "winrate": 52.1,
+      "avg_dmg": 1610,
+      "survival_rate": 29.4,
+      "joined_at": 1719792000,
+      "last_battle_time": 1766707200,
+      "leader_wins": 14,
+      "week_afk_days": 2,
+      "total_afk_days": 14
+    },
+    {
+      "account_id": "900005",
+      "nickname": "Ghost_Blue",
+      "role": "Recruit",
+      "role_key": "recruit",
+      "battles": 8600,
+      "winrate": 49.7,
+      "avg_dmg": 1340,
+      "survival_rate": 26.8,
+      "joined_at": 1735689600,
+      "last_battle_time": 1766275200,
+      "leader_wins": 5,
+      "week_afk_days": 3,
+      "total_afk_days": 19
+    },
+    {
+      "account_id": "900006",
+      "nickname": "Ghost_Gray",
+      "role": "Recruit",
+      "role_key": "recruit",
+      "battles": 4300,
+      "winrate": 48.2,
+      "avg_dmg": 1120,
+      "survival_rate": 24.1,
+      "joined_at": 1751328000,
+      "last_battle_time": 1765584000,
+      "leader_wins": 1,
+      "week_afk_days": 4,
+      "total_afk_days": 27
+    },
+    {
+      "account_id": "900007",
+      "nickname": "Ghost_Zero",
+      "role": "Recruit",
+      "role_key": "recruit",
+      "battles": 1200,
+      "winrate": 46.0,
+      "avg_dmg": 910,
+      "survival_rate": 21.0,
+      "joined_at": 1764547200,
+      "last_battle_time": 1764806400,
+      "leader_wins": 0,
+      "week_afk_days": 5,
+      "total_afk_days": 41
     }
-
-    function populateRoles() {
-      const sel = document.getElementById('role-filter');
-      const roles = [...new Set((state.members || []).map(m => m.role).filter(Boolean))];
-      sel.innerHTML = '<option value="">Усі ролі</option>' +
-        roles.map(r => `<option value="${r}">${r}</option>`).join('');
-    }
-
-    function renderCurrentWeek() {
-      const q = document.getElementById('search-weekly').value.toLowerCase();
-      const rows = [...(state.current_week?.players || [])]
-        .filter(p => p.nickname.toLowerCase().includes(q))
-        .sort((a, b) => {
-          const va = a[wSort.key] ?? 0, vb = b[wSort.key] ?? 0;
-          if (typeof va === 'string') return wSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
-          return wSort.asc ? va - vb : vb - va;
-        });
-
-      const top = [...(state.current_week?.players || [])].sort((a, b) => (b.weekly_battles || 0) - (a.weekly_battles || 0))[0];
-      if (top && top.weekly_battles > 0) {
-        document.getElementById('leader-box').style.display = 'flex';
-        document.getElementById('leader-name').textContent = top.nickname;
-        document.getElementById('leader-stat').textContent = `+${top.weekly_battles} боїв`;
-      } else {
-        document.getElementById('leader-box').style.display = 'none';
-      }
-
-      const tbody = document.getElementById('tbody-current');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty">Немає даних для відображення</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map((p, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
-          <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
-          <td>${p.week_afk_days || 0} дн.</td>
-          <td>${p.total_afk_days || 0} дн.</td>
-          <td>${(p.battles || 0).toLocaleString('uk-UA')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderLastWeek() {
-      const rows = state.last_week?.players || [];
-      const tbody = document.getElementById('tbody-last');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає зафіксованого минулого тижня</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map((p, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${p.nickname}</strong></td>
-          <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderMembers() {
-      const q = document.getElementById('search-members').value.toLowerCase();
-      const role = document.getElementById('role-filter').value;
-      const rows = [...(state.members || [])]
-        .filter(m => (!role || m.role === role) && m.nickname.toLowerCase().includes(q))
-        .sort((a, b) => {
-          const va = a[mSort.key] ?? 0, vb = b[mSort.key] ?? 0;
-          if (typeof va === 'string') return mSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
-          return mSort.asc ? va - vb : vb - va;
-        });
-
-      const tbody = document.getElementById('tbody-members');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="empty">Учасників не знайдено</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map((m, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${m.nickname}</strong>${renderRoleBadge(m)}</td>
-          <td>${(m.battles || 0).toLocaleString('uk-UA')}</td>
-          <td>${(m.winrate || 0).toFixed(2)}%</td>
-          <td>${(m.avg_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${(m.survival_rate || 0).toFixed(1)}%</td>
-          <td>${m.week_afk_days || 0} дн.</td>
-          <td>${m.total_afk_days || 0} дн.</td>
-          <td>${fmtDate(m.joined_at)}</td>
-          <td>${fmtDate(m.last_battle_time)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderLeaders() {
-      const q = document.getElementById('search-leaders').value.toLowerCase();
-      const leadersObj = state.leaders || {};
-      const byId = new Map();
-
-      (state.members || []).forEach(m => {
-        const count = m.leader_wins ?? leadersObj[m.account_id]?.count ?? 0;
-        byId.set(String(m.account_id), {
-          nickname: m.nickname,
-          count,
-          joined_at: m.joined_at || 0
-        });
-      });
-
-      const rows = [...byId.values()]
-        .filter(r => r.nickname.toLowerCase().includes(q))
-        .sort((a, b) => b.count - a.count || a.nickname.localeCompare(b.nickname));
-
-      const tbody = document.getElementById('tbody-leaders');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty">Ще немає даних про лідерів</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><span class="nick-chip ${getTierClass(r.count)}">${r.nickname}</span></td>
-          <td class="title-count">${r.count}</td>
-          <td>${fmtDate(r.joined_at)}</td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('search-weekly').addEventListener('input', renderCurrentWeek);
-    document.getElementById('search-members').addEventListener('input', renderMembers);
-    document.getElementById('role-filter').addEventListener('change', renderMembers);
-    document.getElementById('search-leaders').addEventListener('input', renderLeaders);
-
-    document.querySelectorAll('th[data-sort-w]').forEach(th => {
-      th.addEventListener('click', () => {
-        const key = th.dataset.sortW;
-        wSort = { key, asc: wSort.key === key ? !wSort.asc : false };
-        renderCurrentWeek();
-      });
-    });
-
-    document.querySelectorAll('th[data-sort-m]').forEach(th => {
-      th.addEventListener('click', () => {
-        const key = th.dataset.sortM;
-        mSort = { key, asc: mSort.key === key ? !mSort.asc : false };
-        renderMembers();
-      });
-    });
-
-    loadData();
-  </script>
-</body>
-</html>
+  ]
+}
