@@ -1,0 +1,21 @@
+{
+  "updated_at": "Очікування підключення API",
+  "players": [
+    {
+      "nickname": "Тестовий_Гравець_1",
+      "role": "Командир",
+      "battles": 12450,
+      "weekly_battles": 84,
+      "winrate": 56.42,
+      "avg_dmg": 1820
+    },
+    {
+      "nickname": "Тестовий_Гравець_2",
+      "role": "Офіцер",
+      "battles": 8900,
+      "weekly_battles": 52,
+      "winrate": 52.15,
+      "avg_dmg": 1490
+    }
+  ]
+}
