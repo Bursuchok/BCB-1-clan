@@ -18,10 +18,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body { max-width: 100%; overflow-x: clip; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 20px; }
     h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 1px; }
     .meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+    .status-bar {
+      margin-top: 10px;
+      display: inline-flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .status-bar strong { color: var(--accent); }
 
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
     .tab-btn {
@@ -47,7 +62,8 @@
     }
     .leader-label { font-size: 0.8rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
     .leader-name { font-size: 1.4rem; font-weight: 700; }
-    .leader-stat { font-size: 1.1rem; color: var(--green); font-weight: 700; }
+    .leader-date { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .leader-stat { font-size: 1.1rem; color: #4ade80; font-weight: 700; }
 
     .controls { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     input, select {
@@ -65,7 +81,7 @@
       border-radius: 12px;
       contain: layout paint;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    table { width: 100%; border-collapse: collapse; min-width: 880px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
     th { background: var(--card-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; user-select: none; }
     th:hover { color: var(--text); }
@@ -77,48 +93,49 @@
     .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
 
+    /* Суцільний фон топ-3 рядків + безперервний бліковий прохід без зсуву таблиці */
     .rank-row-1 td,
     .rank-row-2 td,
     .rank-row-3 td {
-      background-size: 260% 100%;
+      background-size: 400% 100%;
       background-repeat: no-repeat;
-      animation: rowSweep 7.5s ease-in-out infinite;
+      animation: rowSweep 6.5s linear infinite;
     }
     .rank-row-1 td {
-      background-color: rgba(255, 215, 0, 0.085);
+      background-color: rgba(255, 215, 0, 0.11);
       background-image: linear-gradient(
-        105deg,
-        transparent 38%,
-        rgba(255, 232, 133, 0.14) 50%,
-        transparent 62%
+        90deg,
+        transparent 0%,
+        rgba(255, 236, 150, 0.22) 12%,
+        transparent 24%
       );
-      border-bottom-color: rgba(255, 215, 0, 0.22);
+      border-bottom-color: rgba(255, 215, 0, 0.24);
     }
     .rank-row-2 td {
-      background-color: rgba(203, 213, 225, 0.075);
+      background-color: rgba(203, 213, 225, 0.1);
       background-image: linear-gradient(
-        105deg,
-        transparent 38%,
-        rgba(241, 245, 249, 0.12) 50%,
-        transparent 62%
+        90deg,
+        transparent 0%,
+        rgba(241, 245, 249, 0.19) 12%,
+        transparent 24%
       );
-      border-bottom-color: rgba(203, 213, 225, 0.2);
-      animation-delay: 1.5s;
+      border-bottom-color: rgba(203, 213, 225, 0.22);
+      animation-delay: 1.2s;
     }
     .rank-row-3 td {
-      background-color: rgba(217, 119, 6, 0.085);
+      background-color: rgba(217, 119, 6, 0.11);
       background-image: linear-gradient(
-        105deg,
-        transparent 38%,
-        rgba(251, 146, 60, 0.12) 50%,
-        transparent 62%
+        90deg,
+        transparent 0%,
+        rgba(251, 146, 60, 0.19) 12%,
+        transparent 24%
       );
-      border-bottom-color: rgba(217, 119, 6, 0.22);
-      animation-delay: 3s;
+      border-bottom-color: rgba(217, 119, 6, 0.24);
+      animation-delay: 2.4s;
     }
     @keyframes rowSweep {
-      0%, 68% { background-position: 120% 0; }
-      100% { background-position: -20% 0; }
+      0% { background-position: 100% 0; }
+      100% { background-position: 0% 0; }
     }
 
     .wr-0  { color: #991b1b; font-weight: 700; }
@@ -200,6 +217,11 @@
     <header>
       <h1>Клан [BCB-1]</h1>
       <div class="meta" id="meta-line">Завантаження даних...</div>
+      <div class="status-bar">
+        <span id="update-cadence">Таблиці оновлюються раз на 3 години</span>
+        <span>·</span>
+        <span>Наступне оновлення через: <strong id="countdown-timer">--:--:--</strong></span>
+      </div>
     </header>
 
     <div class="tabs">
@@ -213,6 +235,7 @@
         <div>
           <div class="leader-label">Найактивніший Бурсучок</div>
           <div class="leader-name" id="leader-name">—</div>
+          <div class="leader-date" id="leader-awarded">Дата призначення титулу: —</div>
         </div>
         <div class="leader-stat" id="leader-stat">+0 боїв</div>
       </div>
@@ -249,6 +272,9 @@
               <th>Боїв за тиждень</th>
               <th>Приріст урону</th>
               <th>Перемог за тиждень</th>
+              <th>Днів без боїв (тиждень)</th>
+              <th>Днів без боїв (загалом)</th>
+              <th>Всього боїв</th>
             </tr>
           </thead>
           <tbody id="tbody-last"></tbody>
@@ -261,10 +287,13 @@
           <thead>
             <tr>
               <th>Період</th>
-              <th>Гравець</th>
+              <th>Нікнейм</th>
               <th>Боїв за тиждень</th>
               <th>Приріст урону</th>
               <th>Перемог за тиждень</th>
+              <th>Днів без боїв (тиждень)</th>
+              <th>Днів без боїв (загалом)</th>
+              <th>Всього боїв</th>
             </tr>
           </thead>
           <tbody id="tbody-best"></tbody>
@@ -327,6 +356,7 @@
               <th>Гравець</th>
               <th>Рівень</th>
               <th>Титулів</th>
+              <th>Дата титулу</th>
               <th>У клані з</th>
             </tr>
           </thead>
@@ -402,6 +432,44 @@
       return `<span class="${cls}">${role}</span>`;
     }
 
+    function renderFullWeekRow(p, i, lastMap, isCurrent) {
+      const prev = isCurrent ? lastMap.get(String(p.account_id)) : null;
+      const droppedBattles = prev && prev.weekly_battles > 0 && (p.weekly_battles || 0) < prev.weekly_battles * 0.7;
+      const droppedDmg = prev && prev.weekly_dmg > 0 && (p.weekly_dmg || 0) < prev.weekly_dmg * 0.7;
+      const droppedWins = prev && prev.weekly_wins > 0 && (p.weekly_wins || 0) < prev.weekly_wins * 0.7;
+
+      const rowCls = i === 0 ? 'rank-row-1' : i === 1 ? 'rank-row-2' : i === 2 ? 'rank-row-3' : '';
+      const wAfk = p.week_afk_days || 0;
+      const tAfk = p.total_afk_days || 0;
+
+      return `
+        <tr class="${rowCls}">
+          <td class="num">${i + 1}</td>
+          <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
+          <td class="num ${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles || 0}${droppedBattles ? '<span class="drop-arrow">↓</span>' : ''}</td>
+          <td class="num">${(p.weekly_dmg || 0) >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}${droppedDmg ? '<span class="drop-arrow">↓</span>' : ''}</td>
+          <td class="num">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}${droppedWins ? '<span class="drop-arrow">↓</span>' : ''}</td>
+          <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
+          <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
+          <td class="num">${(p.battles || 0).toLocaleString('uk-UA')}</td>
+        </tr>
+      `;
+    }
+
+    function updateCountdown() {
+      const intervalHours = Number(state?.update_interval_hours || 3);
+      const intervalSec = intervalHours * 3600;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const offsetSec = 1; // :01 кожної 3-ї години за розкладом
+      const cyclePos = ((nowSec - offsetSec) % intervalSec + intervalSec) % intervalSec;
+      const rem = cyclePos === 0 ? 0 : intervalSec - cyclePos;
+
+      const h = String(Math.floor(rem / 3600)).padStart(2, '0');
+      const m = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
+      const s = String(rem % 60).padStart(2, '0');
+      document.getElementById('countdown-timer').textContent = `${h}:${m}:${s}`;
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -419,6 +487,10 @@
         document.getElementById('meta-line').textContent =
           `Оновлено: ${state.updated_at || '—'} · Період: ${period}`;
 
+        const hours = Number(state.update_interval_hours || 3);
+        document.getElementById('update-cadence').textContent =
+          `Таблиці оновлюються раз на ${hours} години`;
+
         const lastPeriod = state.last_week?.period;
         if (lastPeriod) {
           document.getElementById('last-week-title').textContent = `Результат минулого тижня (${lastPeriod})`;
@@ -430,6 +502,7 @@
         renderBestWeek();
         renderMembers();
         renderLeaders();
+        updateCountdown();
       } catch (e) {
         document.getElementById('meta-line').textContent = 'Не вдалося завантажити data.json';
       }
@@ -456,8 +529,13 @@
 
       const top = [...(state.current_week?.players || [])].sort((a, b) => (b.weekly_battles || 0) - (a.weekly_battles || 0))[0];
       if (top && top.weekly_battles > 0) {
+        const leaderEntry = state.leaders?.[String(top.account_id)] || {};
+        const awardedAt = state.title_meta?.holder_id === String(top.account_id)
+          ? (state.title_meta?.awarded_at || leaderEntry.awarded_at || '—')
+          : (leaderEntry.awarded_at || '—');
         document.getElementById('leader-box').style.display = 'flex';
         document.getElementById('leader-name').textContent = top.nickname;
+        document.getElementById('leader-awarded').textContent = `Дата призначення титулу: ${awardedAt}`;
         document.getElementById('leader-stat').textContent = `+${top.weekly_battles} боїв`;
       } else {
         document.getElementById('leader-box').style.display = 'none';
@@ -468,64 +546,38 @@
         tbody.innerHTML = '<tr><td colspan="8" class="empty">Немає даних для відображення</td></tr>';
         return;
       }
-
-      tbody.innerHTML = rows.map((p, i) => {
-        const prev = lastMap.get(String(p.account_id));
-        const droppedBattles = prev && prev.weekly_battles > 0 && (p.weekly_battles || 0) < prev.weekly_battles * 0.7;
-        const droppedDmg = prev && prev.weekly_dmg > 0 && (p.weekly_dmg || 0) < prev.weekly_dmg * 0.7;
-        const droppedWins = prev && prev.weekly_wins > 0 && (p.weekly_wins || 0) < prev.weekly_wins * 0.7;
-
-        const rowCls = i === 0 ? 'rank-row-1' : i === 1 ? 'rank-row-2' : i === 2 ? 'rank-row-3' : '';
-        const wAfk = p.week_afk_days || 0;
-        const tAfk = p.total_afk_days || 0;
-
-        return `
-          <tr class="${rowCls}">
-            <td class="num">${i + 1}</td>
-            <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
-            <td class="num ${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles || 0}${droppedBattles ? '<span class="drop-arrow">↓</span>' : ''}</td>
-            <td class="num">${(p.weekly_dmg || 0) >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}${droppedDmg ? '<span class="drop-arrow">↓</span>' : ''}</td>
-            <td class="num">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}${droppedWins ? '<span class="drop-arrow">↓</span>' : ''}</td>
-            <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
-            <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
-            <td class="num">${(p.battles || 0).toLocaleString('uk-UA')}</td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = rows.map((p, i) => renderFullWeekRow(p, i, lastMap, true)).join('');
     }
 
     function renderLastWeek() {
       const rows = state.last_week?.players || [];
       const tbody = document.getElementById('tbody-last');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає зафіксованого минулого тижня</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Ще немає зафіксованого минулого тижня</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map((p, i) => `
-        <tr>
-          <td class="num">${i + 1}</td>
-          <td><strong>${p.nickname}</strong></td>
-          <td class="num ${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td class="num">${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td class="num">${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = rows.map((p, i) => renderFullWeekRow(p, i, null, false)).join('');
     }
 
     function renderBestWeek() {
       const best = state.best_week;
       const tbody = document.getElementById('tbody-best');
       if (!best || !best.nickname) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Рекорд ще не зафіксовано</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Рекорд ще не зафіксовано</td></tr>';
         return;
       }
+      const wAfk = best.week_afk_days || 0;
+      const tAfk = best.total_afk_days || 0;
       tbody.innerHTML = `
         <tr class="rank-row-1">
           <td class="num">${best.period || '—'}</td>
-          <td><strong>${best.nickname}</strong></td>
+          <td><strong>${best.nickname}</strong>${renderRoleBadge(best)}</td>
           <td class="num pos">+${best.weekly_battles || 0}</td>
           <td class="num">${(best.weekly_dmg || 0) >= 0 ? '+' : ''}${(best.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
           <td class="num">${(best.weekly_wins || 0) >= 0 ? '+' : ''}${best.weekly_wins || 0}</td>
+          <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
+          <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
+          <td class="num">${(best.battles || 0).toLocaleString('uk-UA')}</td>
         </tr>
       `;
     }
@@ -579,6 +631,7 @@
         byId.set(String(aid), {
           nickname: entry?.nickname || mem?.nickname || aid,
           count,
+          awarded_at: entry?.awarded_at || '—',
           joined_at: mem?.joined_at || 0
         });
       });
@@ -594,6 +647,7 @@
         byId.set(aid, {
           nickname: m.nickname || prev?.nickname || aid,
           count,
+          awarded_at: prev?.awarded_at || '—',
           joined_at: m.joined_at || prev?.joined_at || 0
         });
       });
@@ -604,7 +658,7 @@
 
       const tbody = document.getElementById('tbody-leaders');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає гравців з титулами (рахунок від 1)</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Ще немає гравців з титулами (рахунок від 1)</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map((r, i) => {
@@ -615,6 +669,7 @@
             <td><span class="nick-chip ${tier.cls}">${r.nickname}</span></td>
             <td class="rank-label">${tier.label}</td>
             <td class="title-count">${r.count}</td>
+            <td class="num">${r.awarded_at || '—'}</td>
             <td class="num">${fmtDate(r.joined_at)}</td>
           </tr>
         `;
@@ -642,6 +697,7 @@
       });
     });
 
+    setInterval(updateCountdown, 1000);
     loadData();
   </script>
 </body>
