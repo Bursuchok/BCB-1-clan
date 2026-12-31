@@ -24,6 +24,30 @@ def get_monday_window(now_local):
     return key, period
 
 
+def award_title_once_per_week(leaders_map, title_cycle, week_key, player, awarded_date_str):
+    aid = str(player["account_id"])
+    nick = player["nickname"]
+
+    if title_cycle.get("week_key") != week_key:
+        title_cycle["week_key"] = week_key
+        title_cycle["awarded_ids"] = []
+
+    awarded_ids = set(str(x) for x in title_cycle.get("awarded_ids", []))
+    entry = leaders_map.get(aid, {"nickname": nick, "count": 0, "awarded_at": ""})
+    entry["nickname"] = nick
+
+    if aid not in awarded_ids:
+        entry["count"] = int(entry.get("count", 0)) + 1
+        entry["awarded_at"] = awarded_date_str
+        awarded_ids.add(aid)
+        title_cycle["awarded_ids"] = sorted(awarded_ids)
+    elif not entry.get("awarded_at"):
+        entry["awarded_at"] = awarded_date_str
+
+    leaders_map[aid] = entry
+    return entry
+
+
 def main():
     if not APP_ID:
         print("WG_APP_ID не задано. Пропускаємо оновлення.")
@@ -46,6 +70,8 @@ def main():
     last_week = old_data.get("last_week", {"period": "", "players": []})
     leaders_map = old_data.get("leaders", {})
     best_week = old_data.get("best_week", None)
+    title_cycle = old_data.get("title_cycle", {"week_key": monday_key, "awarded_ids": []})
+    title_meta = old_data.get("title_meta", {"holder_id": "", "holder_nick": "", "awarded_at": ""})
 
     clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
     clan = next(
@@ -82,26 +108,23 @@ def main():
             }
             top_player = max(prev_players, key=lambda x: x.get("weekly_battles", 0))
             if top_player.get("weekly_battles", 0) > 0:
-                winner_id = str(top_player["account_id"])
-                entry = leaders_map.get(winner_id, {"nickname": top_player["nickname"], "count": 0})
-                entry["nickname"] = top_player["nickname"]
-                entry["count"] = entry.get("count", 0) + 1
-                leaders_map[winner_id] = entry
+                entry = award_title_once_per_week(
+                    leaders_map, title_cycle, monday_key, top_player, today_key
+                )
+                title_meta = {
+                    "holder_id": str(top_player["account_id"]),
+                    "holder_nick": top_player["nickname"],
+                    "awarded_at": entry["awarded_at"],
+                }
 
-            candidate = {
-                "period": prev_current.get("period", prev_monday_key),
-                "account_id": top_player["account_id"],
-                "nickname": top_player["nickname"],
-                "weekly_battles": top_player.get("weekly_battles", 0),
-                "weekly_dmg": top_player.get("weekly_dmg", 0),
-                "weekly_wins": top_player.get("weekly_wins", 0),
-            }
-            if candidate["weekly_battles"] > 0 and (
+            candidate = dict(top_player)
+            candidate["period"] = prev_current.get("period", prev_monday_key)
+            if candidate.get("weekly_battles", 0) > 0 and (
                 not best_week or candidate["weekly_battles"] > best_week.get("weekly_battles", 0)
             ):
                 best_week = candidate
-        prev_snapshots = {}
 
+        prev_snapshots = {}
         for _, tr in afk_tracker.items():
             tr["week_afk_days"] = 0
 
@@ -137,6 +160,7 @@ def main():
         api_role = meta.get("role_i18n") or meta.get("role", "")
         custom_role = custom_roles.get(aid, "").strip()
         role = custom_role or api_role
+        role_key = custom_role.lower() if custom_role else raw_role
 
         if aid in leaders_map:
             leaders_map[aid]["nickname"] = nick
@@ -170,6 +194,7 @@ def main():
             "account_id": aid,
             "nickname": nick,
             "role": role,
+            "role_key": role_key,
             "battles": battles,
             "weekly_battles": w_battles,
             "weekly_wins": w_wins,
@@ -182,7 +207,7 @@ def main():
             "account_id": aid,
             "nickname": nick,
             "role": role,
-            "role_key": custom_role.lower() if custom_role else raw_role,
+            "role_key": role_key,
             "battles": battles,
             "winrate": round((wins / battles * 100) if battles > 0 else 0.0, 2),
             "avg_dmg": round(dmg / battles) if battles > 0 else 0,
@@ -197,8 +222,26 @@ def main():
     current_players.sort(key=lambda x: x["weekly_battles"], reverse=True)
     members_list.sort(key=lambda x: x["battles"], reverse=True)
 
+    # Якщо поточний лідер змінився у межах тижня, він теж отримує +1 (але не більше 1 разу на тиждень)
+    if current_players and current_players[0].get("weekly_battles", 0) > 0:
+        cur_top = current_players[0]
+        cur_id = str(cur_top["account_id"])
+        if title_meta.get("holder_id") != cur_id:
+            entry = award_title_once_per_week(
+                leaders_map, title_cycle, monday_key, cur_top, today_key
+            )
+            title_meta = {
+                "holder_id": cur_id,
+                "holder_nick": cur_top["nickname"],
+                "awarded_at": entry["awarded_at"],
+            }
+            for m in members_list:
+                if str(m["account_id"]) == cur_id:
+                    m["leader_wins"] = entry["count"]
+
     output = {
         "updated_at": now_local.strftime("%Y-%m-%d %H:%M (Kyiv)"),
+        "update_interval_hours": 3,
         "custom_roles": custom_roles,
         "afk_tracker": afk_tracker,
         "week_baseline": {
@@ -211,6 +254,8 @@ def main():
         },
         "last_week": last_week,
         "best_week": best_week,
+        "title_cycle": title_cycle,
+        "title_meta": title_meta,
         "leaders": leaders_map,
         "members": members_list,
     }
