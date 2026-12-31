@@ -1,5 +1,6 @@
 {
   "updated_at": "Тестовий знімок (привиди)",
+  "update_interval_hours": 3,
   "custom_roles": {
     "900001": "Лідер",
     "900002": "Заступник",
@@ -106,16 +107,26 @@
       {
         "account_id": "900001",
         "nickname": "Ghost_Epic100",
+        "role": "Лідер",
+        "role_key": "лідер",
+        "battles": 53898,
         "weekly_battles": 290,
+        "weekly_wins": 171,
         "weekly_dmg": 580000,
-        "weekly_wins": 171
+        "week_afk_days": 0,
+        "total_afk_days": 2
       },
       {
         "account_id": "900002",
         "nickname": "Ghost_Ruby",
+        "role": "Заступник",
+        "role_key": "заступник",
+        "battles": 38660,
         "weekly_battles": 205,
+        "weekly_wins": 118,
         "weekly_dmg": 410000,
-        "weekly_wins": 118
+        "week_afk_days": 1,
+        "total_afk_days": 4
       }
     ]
   },
@@ -123,18 +134,32 @@
     "period": "21.12 – 28.12.2026",
     "account_id": "900001",
     "nickname": "Ghost_Epic100",
+    "role": "Лідер",
+    "role_key": "лідер",
+    "battles": 53898,
     "weekly_battles": 290,
+    "weekly_wins": 171,
     "weekly_dmg": 580000,
-    "weekly_wins": 171
+    "week_afk_days": 0,
+    "total_afk_days": 2
+  },
+  "title_cycle": {
+    "week_key": "2026-12-28",
+    "awarded_ids": ["900001"]
+  },
+  "title_meta": {
+    "holder_id": "900001",
+    "holder_nick": "Ghost_Epic100",
+    "awarded_at": "2026-12-28"
   },
   "leaders": {
-    "900001": { "nickname": "Ghost_Epic100", "count": 105 },
-    "900002": { "nickname": "Ghost_Ruby", "count": 58 },
-    "900003": { "nickname": "Ghost_Gold", "count": 31 },
-    "900004": { "nickname": "Ghost_Violet", "count": 14 },
-    "900005": { "nickname": "Ghost_Blue", "count": 5 },
-    "900006": { "nickname": "Ghost_Gray", "count": 1 },
-    "900007": { "nickname": "Ghost_Zero", "count": 0 }
+    "900001": { "nickname": "Ghost_Epic100", "count": 105, "awarded_at": "2026-12-28" },
+    "900002": { "nickname": "Ghost_Ruby", "count": 58, "awarded_at": "2026-12-21" },
+    "900003": { "nickname": "Ghost_Gold", "count": 31, "awarded_at": "2026-12-14" },
+    "900004": { "nickname": "Ghost_Violet", "count": 14, "awarded_at": "2026-12-07" },
+    "900005": { "nickname": "Ghost_Blue", "count": 5, "awarded_at": "2026-11-30" },
+    "900006": { "nickname": "Ghost_Gray", "count": 1, "awarded_at": "2026-11-23" },
+    "900007": { "nickname": "Ghost_Zero", "count": 0, "awarded_at": "" }
   },
   "members": [
     {
