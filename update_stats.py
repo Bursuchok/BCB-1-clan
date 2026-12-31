@@ -1,142 +1,318 @@
-name: Update Clan Stats
+import json
+import os
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
-on:
-  schedule:
-    - cron: '1 22,1,4,7,10,13,16,19 * * *'
-  workflow_dispatch:
+APP_ID = os.environ.get("WG_APP_ID", "")
+CLAN_TAG = "BCB-1"
+API_BASE = "https://api.wotblitz.eu/wotb"
+KYIV_TZ = timezone(timedelta(hours=2))
 
-permissions:
-  contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+def fetch_json(url):
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
 
-      - name: Run update script
-        env:
-          WG_APP_ID: ${{ secrets.WG_APP_ID }}
-        run: python update_stats.py
+def get_monday_window(now_local):
+    monday = (now_local - timedelta(days=now_local.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    next_monday = monday + timedelta(days=7)
+    key = monday.strftime("%Y-%m-%d")
+    period = f"{monday.strftime('%d.%m')} – {next_monday.strftime('%d.%m.%Y')}"
+    return key, period
 
-      - name: Commit and push updated data
-        id: check_diff
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json
-          if git diff --quiet && git diff --staged --quiet; then
-            echo "data_changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Update clan stats"
-            git push
-            echo "data_changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Check if week summary changed
-        id: week_check
-        if: steps.check_diff.outputs.data_changed == 'true'
-        run: |
-          python - <<'EOF'
-          import hashlib, json, os, subprocess
+def award_title_once_per_week(leaders_map, title_cycle, week_key, player, awarded_date_str):
+    aid = str(player["account_id"])
+    nick = player["nickname"]
 
-          def last_week_sig(path):
-              try:
-                  with open(path, encoding="utf-8") as f:
-                      d = json.load(f)
-              except Exception:
-                  return ""
-              payload = {
-                  "last_week": d.get("last_week"),
-                  "last_week_winner": d.get("last_week_winner"),
-              }
-              return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if title_cycle.get("week_key") != week_key:
+        title_cycle["week_key"] = week_key
+        title_cycle["awarded_ids"] = []
 
-          new_sig = last_week_sig("data.json")
-          old_sig = ""
-          try:
-              prev_json = subprocess.check_output(["git", "show", "HEAD~1:data.json"], text=True, encoding="utf-8")
-              prev_data = json.loads(prev_json)
-              payload = {
-                  "last_week": prev_data.get("last_week"),
-                  "last_week_winner": prev_data.get("last_week_winner"),
-              }
-              old_sig = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-          except Exception:
-              old_sig = ""
+    awarded_ids = set(str(x) for x in title_cycle.get("awarded_ids", []))
+    entry = leaders_map.get(aid, {"nickname": nick, "count": 0, "awarded_at": ""})
+    entry["nickname"] = nick
 
-          week_changed = bool(new_sig and new_sig != old_sig)
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"week_changed={'true' if week_changed else 'false'}\n")
-          EOF
+    if aid not in awarded_ids:
+        entry["count"] = int(entry.get("count", 0)) + 1
+        entry["awarded_at"] = awarded_date_str
+        awarded_ids.add(aid)
+        title_cycle["awarded_ids"] = sorted(awarded_ids)
+    elif not entry.get("awarded_at"):
+        entry["awarded_at"] = awarded_date_str
 
-      - name: Send weekly summary to Discord
-        if: steps.week_check.outputs.week_changed == 'true' && secrets.DISCORD_WEBHOOK_URL != ''
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          SITE_URL: "https://bursuchok.github.io/BCB-1-clan/"
-        run: |
-          python - <<'EOF'
-          import json, os, urllib.request
+    leaders_map[aid] = entry
+    return entry
 
-          with open("data.json", encoding="utf-8") as f:
-              data = json.load(f)
 
-          lw = data.get("last_week") or {}
-          period = lw.get("period") or "Минулий тиждень"
-          players = lw.get("players") or []
-          winner = data.get("last_week_winner") or {}
-          best = data.get("best_week") or {}
-          site_url = os.environ.get("SITE_URL", "").strip()
+def build_clan_week_record(period, players):
+    total_battles = 0
+    total_dmg = 0
+    total_wins = 0
+    total_score = 0
+    week_afk_sum = 0
+    total_afk_sum = 0
+    total_all_battles = 0
 
-          sorted_players = sorted(players, key=lambda x: x.get("weekly_battles", 0), reverse=True)
-          lines = []
-          for idx, p in enumerate(sorted_players[:10], start=1):
-              nick = p.get("nickname", "—")
-              wb = int(p.get("weekly_battles", 0) or 0)
-              wd = int(p.get("weekly_dmg", 0) or 0)
-              ww = int(p.get("weekly_wins", 0) or 0)
-              afk_w = int(p.get("week_afk_days", 0) or 0)
-              afk_t = int(p.get("total_afk_days", 0) or 0)
-              lines.append(
-                  f"**{idx}. {nick}** — `+{wb}` боїв | `{wd:+,}` урону | `+{ww}` перем. | АФК: `{afk_w}`/`{afk_t}`"
-              )
+    for p in players:
+        wb = int(p.get("weekly_battles", 0) or 0)
+        wd = int(p.get("weekly_dmg", 0) or 0)
+        ww = int(p.get("weekly_wins", 0) or 0)
+        total_battles += wb
+        total_dmg += wd
+        total_wins += ww
+        total_score += wb + wd + ww
+        week_afk_sum += int(p.get("week_afk_days", 0) or 0)
+        total_afk_sum += int(p.get("total_afk_days", 0) or 0)
+        total_all_battles += int(p.get("battles", 0) or 0)
 
-          winner_nick = winner.get("nickname") or (sorted_players[0].get("nickname") if sorted_players else "—")
-          winner_battles = winner.get("weekly_battles", sorted_players[0].get("weekly_battles", 0) if sorted_players else 0)
-          is_record = bool(best.get("period") == period and best.get("nickname") == winner_nick)
+    return {
+        "period": period or "—",
+        "players_count": len(players),
+        "total_score": total_score,
+        "weekly_battles": total_battles,
+        "weekly_dmg": total_dmg,
+        "weekly_wins": total_wins,
+        "week_afk_days": week_afk_sum,
+        "total_afk_days": total_afk_sum,
+        "battles": total_all_battles,
+    }
 
-          description = (
-              f"🏆 **Титул найкращого тижня:** **{winner_nick}** (`+{winner_battles}` боїв)"
-              + (" *(новий рекорд клану!)*" if is_record else "")
-          )
-          if site_url:
-              description += f"\n🔗 [Більше інформації на сайті]({site_url})"
 
-          embed = {
-              "title": f"[BCB-1] Підсумки тижня ({period})",
-              "description": description,
-              "color": 0xF39C12,
-              "fields": [
-                  {
-                      "name": "Результати тижня",
-                      "value": ("\n".join(lines)[:1024] if lines else "Немає даних"),
-                      "inline": False,
-                  }
-              ],
-              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
-          }
+def main():
+    if not APP_ID:
+        print("WG_APP_ID не задано. Пропускаємо оновлення.")
+        return
 
-          req = urllib.request.Request(
-              os.environ["DISCORD_WEBHOOK_URL"],
-              data=json.dumps({"embeds": [embed]}).encode("utf-8"),
-              headers={"Content-Type": "application/json", "User-Agent": "BCB1-Tracker/1.0"},
-          )
-          urllib.request.urlopen(req, timeout=15)
-          EOF
+    now_local = datetime.now(KYIV_TZ)
+    today_key = now_local.strftime("%Y-%m-%d")
+    monday_key, period = get_monday_window(now_local)
+
+    old_data = {}
+    if os.path.exists("data.json"):
+        with open("data.json", "r", encoding="utf-8") as f:
+            old_data = json.load(f)
+
+    custom_roles = old_data.get("custom_roles", {})
+    afk_tracker = old_data.get("afk_tracker", {})
+    baseline = old_data.get("week_baseline", {"monday_key": "", "snapshots": {}})
+    prev_monday_key = baseline.get("monday_key", "")
+    prev_snapshots = baseline.get("snapshots", {})
+    last_week = old_data.get("last_week", {"period": "", "players": []})
+    last_week_winner = old_data.get("last_week_winner", None)
+    leaders_map = old_data.get("leaders", {})
+    best_week = old_data.get("best_week", None)
+    title_cycle = old_data.get("title_cycle", {"week_key": monday_key, "awarded_ids": []})
+    title_meta = old_data.get("title_meta", {"holder_id": "", "holder_nick": "", "awarded_at": ""})
+
+    clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
+    clan = next(
+        (c for c in clan_search.get("data", []) if c.get("tag", "").upper() == CLAN_TAG.upper()),
+        None,
+    )
+    if not clan:
+        raise ValueError(f"Клан [{CLAN_TAG}] не знайдено")
+    clan_id = clan["clan_id"]
+
+    clan_info = fetch_json(
+        f"{API_BASE}/clans/info/?application_id={APP_ID}&clan_id={clan_id}&extra=members"
+    )
+    members_raw = clan_info["data"][str(clan_id)]["members"]
+    member_ids = [str(mid) for mid in members_raw.keys()]
+
+    stats_map = {}
+    for i in range(0, len(member_ids), 100):
+        batch = ",".join(member_ids[i : i + 100])
+        res = fetch_json(f"{API_BASE}/account/info/?application_id={APP_ID}&account_id={batch}")
+        for aid, info in res.get("data", {}).items():
+            if info:
+                stats_map[str(aid)] = info
+
+    is_new_week = bool(prev_monday_key and prev_monday_key != monday_key)
+
+    if is_new_week:
+        prev_current = old_data.get("current_week", {})
+        prev_players = prev_current.get("players", [])
+        if prev_players:
+            prev_period = prev_current.get("period", prev_monday_key)
+            last_week = {
+                "period": prev_period,
+                "players": prev_players,
+            }
+            top_player = max(prev_players, key=lambda x: x.get("weekly_battles", 0))
+            if top_player.get("weekly_battles", 0) > 0:
+                entry = award_title_once_per_week(
+                    leaders_map, title_cycle, prev_monday_key, top_player, today_key
+                )
+                last_week_winner = {
+                    "account_id": str(top_player["account_id"]),
+                    "nickname": top_player["nickname"],
+                    "weekly_battles": top_player.get("weekly_battles", 0),
+                    "awarded_at": entry["awarded_at"],
+                }
+                title_meta = {
+                    "holder_id": str(top_player["account_id"]),
+                    "holder_nick": top_player["nickname"],
+                    "awarded_at": entry["awarded_at"],
+                }
+
+            candidate = build_clan_week_record(prev_period, prev_players)
+            if candidate["total_score"] > 0 and (
+                not best_week
+                or int(candidate.get("total_score", 0)) > int(best_week.get("total_score", 0))
+            ):
+                best_week = candidate
+
+        prev_snapshots = {}
+        for _, tr in afk_tracker.items():
+            tr["week_afk_days"] = 0
+
+    if not prev_snapshots:
+        for aid in member_ids:
+            info = stats_map.get(aid)
+            if not info:
+                continue
+            all_s = info.get("statistics", {}).get("all", {})
+            prev_snapshots[aid] = {
+                "battles": all_s.get("battles", 0),
+                "wins": all_s.get("wins", 0),
+                "damage_dealt": all_s.get("damage_dealt", 0),
+            }
+
+    current_players = []
+    members_list = []
+
+    for aid in member_ids:
+        info = stats_map.get(aid)
+        if not info:
+            continue
+        meta = members_raw.get(aid, {})
+        all_s = info.get("statistics", {}).get("all", {})
+
+        battles = all_s.get("battles", 0)
+        wins = all_s.get("wins", 0)
+        dmg = all_s.get("damage_dealt", 0)
+        survived = all_s.get("survived_battles", 0)
+        nick = info.get("nickname", aid)
+
+        raw_role = (meta.get("role") or "").lower()
+        api_role = meta.get("role_i18n") or meta.get("role", "")
+        custom_role = custom_roles.get(aid, "").strip()
+        role = custom_role or api_role
+        role_key = custom_role.lower() if custom_role else raw_role
+
+        if aid in leaders_map:
+            leaders_map[aid]["nickname"] = nick
+
+        tr = afk_tracker.get(aid)
+        if not tr:
+            tr = {
+                "last_day_key": today_key,
+                "last_battles_seen": battles,
+                "week_afk_days": 0,
+                "total_afk_days": 0,
+            }
+        else:
+            if tr.get("last_day_key") != today_key:
+                if battles <= tr.get("last_battles_seen", battles):
+                    tr["week_afk_days"] = tr.get("week_afk_days", 0) + 1
+                    tr["total_afk_days"] = tr.get("total_afk_days", 0) + 1
+                tr["last_battles_seen"] = battles
+                tr["last_day_key"] = today_key
+        afk_tracker[aid] = tr
+
+        base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
+        w_battles = max(0, battles - base.get("battles", battles))
+        w_wins = max(0, wins - base.get("wins", wins))
+        w_dmg = dmg - base.get("damage_dealt", dmg)
+
+        week_afk = tr.get("week_afk_days", 0)
+        total_afk = tr.get("total_afk_days", 0)
+
+        current_players.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "role_key": role_key,
+            "battles": battles,
+            "weekly_battles": w_battles,
+            "weekly_wins": w_wins,
+            "weekly_dmg": w_dmg,
+            "week_afk_days": week_afk,
+            "total_afk_days": total_afk,
+        })
+
+        members_list.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "role_key": role_key,
+            "battles": battles,
+            "winrate": round((wins / battles * 100) if battles > 0 else 0.0, 2),
+            "avg_dmg": round(dmg / battles) if battles > 0 else 0,
+            "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
+            "joined_at": meta.get("joined_at", 0),
+            "last_battle_time": info.get("last_battle_time", 0),
+            "leader_wins": leaders_map.get(aid, {}).get("count", 0),
+            "week_afk_days": week_afk,
+            "total_afk_days": total_afk,
+        })
+
+    current_players.sort(key=lambda x: x["weekly_battles"], reverse=True)
+    members_list.sort(key=lambda x: x["battles"], reverse=True)
+
+    if current_players and current_players[0].get("weekly_battles", 0) > 0:
+        cur_top = current_players[0]
+        cur_id = str(cur_top["account_id"])
+        if title_meta.get("holder_id") != cur_id:
+            entry = award_title_once_per_week(
+                leaders_map, title_cycle, monday_key, cur_top, today_key
+            )
+            title_meta = {
+                "holder_id": cur_id,
+                "holder_nick": cur_top["nickname"],
+                "awarded_at": entry["awarded_at"],
+            }
+            for m in members_list:
+                if str(m["account_id"]) == cur_id:
+                    m["leader_wins"] = entry["count"]
+
+    live_record = build_clan_week_record(period, current_players)
+    if live_record["total_score"] > 0 and (
+        not best_week
+        or int(live_record.get("total_score", 0)) > int(best_week.get("total_score", 0))
+    ):
+        best_week = live_record
+
+    output = {
+        "updated_at": now_local.strftime("%Y-%m-%d %H:%M (Kyiv)"),
+        "update_interval_hours": 3,
+        "custom_roles": custom_roles,
+        "afk_tracker": afk_tracker,
+        "week_baseline": {
+            "monday_key": monday_key,
+            "snapshots": prev_snapshots,
+        },
+        "current_week": {
+            "period": period,
+            "players": current_players,
+        },
+        "last_week": last_week,
+        "last_week_winner": last_week_winner,
+        "best_week": best_week,
+        "title_cycle": title_cycle,
+        "title_meta": title_meta,
+        "leaders": leaders_map,
+        "members": members_list,
+    }
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+    print(f"Оновлено {len(members_list)} учасників. Період: {period}")
+
+
+if __name__ == "__main__":
+    main()
