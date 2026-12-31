@@ -1,81 +1,224 @@
-name: Update Clan Stats
+import json
+import os
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
-on:
-  schedule:
-    - cron: '1 22,1,4,7,10,13,16,19 * * *'
-  workflow_dispatch:
+APP_ID = os.environ.get("WG_APP_ID", "")
+CLAN_TAG = "BCB-1"
+API_BASE = "https://api.wotblitz.eu/wotb"
+KYIV_TZ = timezone(timedelta(hours=2))
 
-permissions:
-  contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+def fetch_json(url):
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
 
-      - name: Run update script
-        env:
-          WG_APP_ID: ${{ secrets.WG_APP_ID }}
-        run: python update_stats.py
+def get_monday_window(now_local):
+    monday = (now_local - timedelta(days=now_local.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    next_monday = monday + timedelta(days=7)
+    key = monday.strftime("%Y-%m-%d")
+    period = f"{monday.strftime('%d.%m')} – {next_monday.strftime('%d.%m.%Y')}"
+    return key, period
 
-      - name: Commit and push updated data
-        id: check_diff
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json
-          if git diff --quiet && git diff --staged --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Update clan stats"
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Notify Discord & Telegram on change
-        if: steps.check_diff.outputs.changed == 'true'
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: |
-          python - <<'EOF'
-          import json, os, urllib.request
+def main():
+    if not APP_ID:
+        print("WG_APP_ID не задано. Пропускаємо оновлення.")
+        return
 
-          with open("data.json", encoding="utf-8") as f:
-              data = json.load(f)
+    now_local = datetime.now(KYIV_TZ)
+    today_key = now_local.strftime("%Y-%m-%d")
+    monday_key, period = get_monday_window(now_local)
 
-          top = (data.get("current_week", {}).get("players") or [{}])[0]
-          best = data.get("best_week") or {}
-          text = (
-              f"[BCB-1] Оновлено статистику ({data.get('updated_at', '')})\n"
-              f"Лідер тижня: {top.get('nickname', '—')} (+{top.get('weekly_battles', 0)} боїв)\n"
-              f"Найкращий тиждень: {best.get('nickname', '—')} — +{best.get('weekly_battles', 0)} боїв ({best.get('period', '—')})"
-          )
+    old_data = {}
+    if os.path.exists("data.json"):
+        with open("data.json", "r", encoding="utf-8") as f:
+            old_data = json.load(f)
 
-          wh = os.environ.get("DISCORD_WEBHOOK_URL")
-          if wh:
-              req = urllib.request.Request(
-                  wh,
-                  data=json.dumps({"content": text}).encode("utf-8"),
-                  headers={"Content-Type": "application/json"},
-              )
-              urllib.request.urlopen(req, timeout=15)
+    custom_roles = old_data.get("custom_roles", {})
+    afk_tracker = old_data.get("afk_tracker", {})
+    baseline = old_data.get("week_baseline", {"monday_key": "", "snapshots": {}})
+    prev_monday_key = baseline.get("monday_key", "")
+    prev_snapshots = baseline.get("snapshots", {})
+    last_week = old_data.get("last_week", {"period": "", "players": []})
+    leaders_map = old_data.get("leaders", {})
+    best_week = old_data.get("best_week", None)
 
-          tg_token, tg_chat = os.environ.get("TG_BOT_TOKEN"), os.environ.get("TG_CHAT_ID")
-          if tg_token and tg_chat:
-              url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
-              req = urllib.request.Request(
-                  url,
-                  data=json.dumps({"chat_id": tg_chat, "text": text}).encode("utf-8"),
-                  headers={"Content-Type": "application/json"},
-              )
-              urllib.request.urlopen(req, timeout=15)
-          EOF
+    clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
+    clan = next(
+        (c for c in clan_search.get("data", []) if c.get("tag", "").upper() == CLAN_TAG.upper()),
+        None,
+    )
+    if not clan:
+        raise ValueError(f"Клан [{CLAN_TAG}] не знайдено")
+    clan_id = clan["clan_id"]
+
+    clan_info = fetch_json(
+        f"{API_BASE}/clans/info/?application_id={APP_ID}&clan_id={clan_id}&extra=members"
+    )
+    members_raw = clan_info["data"][str(clan_id)]["members"]
+    member_ids = [str(mid) for mid in members_raw.keys()]
+
+    stats_map = {}
+    for i in range(0, len(member_ids), 100):
+        batch = ",".join(member_ids[i : i + 100])
+        res = fetch_json(f"{API_BASE}/account/info/?application_id={APP_ID}&account_id={batch}")
+        for aid, info in res.get("data", {}).items():
+            if info:
+                stats_map[str(aid)] = info
+
+    is_new_week = bool(prev_monday_key and prev_monday_key != monday_key)
+
+    if is_new_week:
+        prev_current = old_data.get("current_week", {})
+        prev_players = prev_current.get("players", [])
+        if prev_players:
+            last_week = {
+                "period": prev_current.get("period", prev_monday_key),
+                "players": prev_players,
+            }
+            top_player = max(prev_players, key=lambda x: x.get("weekly_battles", 0))
+            if top_player.get("weekly_battles", 0) > 0:
+                winner_id = str(top_player["account_id"])
+                entry = leaders_map.get(winner_id, {"nickname": top_player["nickname"], "count": 0})
+                entry["nickname"] = top_player["nickname"]
+                entry["count"] = entry.get("count", 0) + 1
+                leaders_map[winner_id] = entry
+
+            candidate = {
+                "period": prev_current.get("period", prev_monday_key),
+                "account_id": top_player["account_id"],
+                "nickname": top_player["nickname"],
+                "weekly_battles": top_player.get("weekly_battles", 0),
+                "weekly_dmg": top_player.get("weekly_dmg", 0),
+                "weekly_wins": top_player.get("weekly_wins", 0),
+            }
+            if candidate["weekly_battles"] > 0 and (
+                not best_week or candidate["weekly_battles"] > best_week.get("weekly_battles", 0)
+            ):
+                best_week = candidate
+        prev_snapshots = {}
+
+        for _, tr in afk_tracker.items():
+            tr["week_afk_days"] = 0
+
+    if not prev_snapshots:
+        for aid in member_ids:
+            info = stats_map.get(aid)
+            if not info:
+                continue
+            all_s = info.get("statistics", {}).get("all", {})
+            prev_snapshots[aid] = {
+                "battles": all_s.get("battles", 0),
+                "wins": all_s.get("wins", 0),
+                "damage_dealt": all_s.get("damage_dealt", 0),
+            }
+
+    current_players = []
+    members_list = []
+
+    for aid in member_ids:
+        info = stats_map.get(aid)
+        if not info:
+            continue
+        meta = members_raw.get(aid, {})
+        all_s = info.get("statistics", {}).get("all", {})
+
+        battles = all_s.get("battles", 0)
+        wins = all_s.get("wins", 0)
+        dmg = all_s.get("damage_dealt", 0)
+        survived = all_s.get("survived_battles", 0)
+        nick = info.get("nickname", aid)
+
+        raw_role = (meta.get("role") or "").lower()
+        api_role = meta.get("role_i18n") or meta.get("role", "")
+        custom_role = custom_roles.get(aid, "").strip()
+        role = custom_role or api_role
+
+        if aid in leaders_map:
+            leaders_map[aid]["nickname"] = nick
+
+        tr = afk_tracker.get(aid)
+        if not tr:
+            tr = {
+                "last_day_key": today_key,
+                "last_battles_seen": battles,
+                "week_afk_days": 0,
+                "total_afk_days": 0,
+            }
+        else:
+            if tr.get("last_day_key") != today_key:
+                if battles <= tr.get("last_battles_seen", battles):
+                    tr["week_afk_days"] = tr.get("week_afk_days", 0) + 1
+                    tr["total_afk_days"] = tr.get("total_afk_days", 0) + 1
+                tr["last_battles_seen"] = battles
+                tr["last_day_key"] = today_key
+        afk_tracker[aid] = tr
+
+        base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
+        w_battles = max(0, battles - base.get("battles", battles))
+        w_wins = max(0, wins - base.get("wins", wins))
+        w_dmg = dmg - base.get("damage_dealt", dmg)
+
+        week_afk = tr.get("week_afk_days", 0)
+        total_afk = tr.get("total_afk_days", 0)
+
+        current_players.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "battles": battles,
+            "weekly_battles": w_battles,
+            "weekly_wins": w_wins,
+            "weekly_dmg": w_dmg,
+            "week_afk_days": week_afk,
+            "total_afk_days": total_afk,
+        })
+
+        members_list.append({
+            "account_id": aid,
+            "nickname": nick,
+            "role": role,
+            "role_key": custom_role.lower() if custom_role else raw_role,
+            "battles": battles,
+            "winrate": round((wins / battles * 100) if battles > 0 else 0.0, 2),
+            "avg_dmg": round(dmg / battles) if battles > 0 else 0,
+            "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
+            "joined_at": meta.get("joined_at", 0),
+            "last_battle_time": info.get("last_battle_time", 0),
+            "leader_wins": leaders_map.get(aid, {}).get("count", 0),
+            "week_afk_days": week_afk,
+            "total_afk_days": total_afk,
+        })
+
+    current_players.sort(key=lambda x: x["weekly_battles"], reverse=True)
+    members_list.sort(key=lambda x: x["battles"], reverse=True)
+
+    output = {
+        "updated_at": now_local.strftime("%Y-%m-%d %H:%M (Kyiv)"),
+        "custom_roles": custom_roles,
+        "afk_tracker": afk_tracker,
+        "week_baseline": {
+            "monday_key": monday_key,
+            "snapshots": prev_snapshots,
+        },
+        "current_week": {
+            "period": period,
+            "players": current_players,
+        },
+        "last_week": last_week,
+        "best_week": best_week,
+        "leaders": leaders_map,
+        "members": members_list,
+    }
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+    print(f"Оновлено {len(members_list)} учасників. Період: {period}")
+
+
+if __name__ == "__main__":
+    main()
