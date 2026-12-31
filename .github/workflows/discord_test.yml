@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Send current stats embed to Discord
+      - name: Send current stats to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SITE_URL: "https://bursuchok.github.io/BCB-1-clan/"
@@ -33,17 +33,14 @@ jobs:
 
           site_url = os.environ.get("SITE_URL", "").strip()
 
-          # Беремо результати тижня (якщо є last_week з гравцями — беремо їх, інакше поточний тиждень)
           lw = data.get("last_week") or {}
           cw = data.get("current_week") or {}
-          use_last = bool(lw.get("players"))
-          source_week = lw if use_last else cw
+          source_week = lw if lw.get("players") else cw
 
-          period = source_week.get("period") or "Поточний період"
+          period = source_week.get("period") or "Поточний тиждень"
           players = list(source_week.get("players") or [])
           players.sort(key=lambda x: x.get("weekly_battles", 0), reverse=True)
 
-          # Нік гравця, у якого титул найкращого (пріоритет: last_week_winner -> title_meta -> топ-1)
           winner = data.get("last_week_winner") or {}
           title_meta = data.get("title_meta") or {}
           winner_nick = (
@@ -51,52 +48,42 @@ jobs:
               or title_meta.get("holder_nick")
               or (players[0].get("nickname") if players else "—")
           )
-          winner_battles = winner.get(
-              "weekly_battles",
-              players[0].get("weekly_battles", 0) if players else 0,
-          )
 
-          best = data.get("best_week") or {}
-          is_record = bool(
-              best.get("nickname") == winner_nick
-              and best.get("weekly_battles", 0) > 0
-              and best.get("weekly_battles", 0) <= int(winner_battles or 0)
-          )
-
-          lines = []
-          for idx, p in enumerate(players[:10], start=1):
+          medals = ["🥇", "🥈", "🥉"]
+          top_lines = []
+          for idx, p in enumerate(players[:3]):
+              medal = medals[idx]
               nick = p.get("nickname", "—")
               wb = int(p.get("weekly_battles", 0) or 0)
               wd = int(p.get("weekly_dmg", 0) or 0)
               ww = int(p.get("weekly_wins", 0) or 0)
-              afk_w = int(p.get("week_afk_days", 0) or 0)
-              afk_t = int(p.get("total_afk_days", 0) or 0)
-              lines.append(
-                  f"**{idx}. {nick}** — `+{wb}` боїв | `{wd:+,}` урону | `+{ww}` перем. | АФК: `{afk_w}`/`{afk_t}`"
+              total_sum = wb + wd + ww
+
+              top_lines.append(
+                  f"{medal} {idx + 1}. {nick} "
+                  f"(+{wb:,}) ({wd:+,}) (+{ww:,}) "
+                  f"— разом: {total_sum:+,}"
               )
 
-          desc_parts = [
-              f"🏆 **Титул найкращого:** **{winner_nick}** (`+{winner_battles}` боїв)"
-              + (" *(рекорд клану!)*" if is_record else "")
+          if not top_lines:
+              top_lines.append("Немає даних за тиждень.")
+
+          parts = [
+              f"РЕЗУЛЬТАТИ ТИЖНЯ ({period})",
+              f"Найактивніший Бурсучок: {winner_nick}",
+              "",
+              "\n".join(top_lines),
+              "",
+              "Дякуємо за участь, бажаю успіху у новому тижні!",
           ]
+
           if site_url:
-              desc_parts.append(f"🔗 [Більше інформації на сайті]({site_url})")
+              parts.append("")
+              parts.append(f"Детальніше на сайті: {site_url}")
 
-          embed = {
-              "title": f"[BCB-1] Результати тижня ({period})",
-              "description": "\n".join(desc_parts),
-              "color": 0xF39C12,
-              "fields": [
-                  {
-                      "name": "Результати тижня",
-                      "value": ("\n".join(lines)[:1024] if lines else "Немає даних"),
-                      "inline": False,
-                  }
-              ],
-              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
-          }
+          content = "\n".join(parts).replace(",", " ")
 
-          payload = json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8")
+          payload = json.dumps({"content": content}, ensure_ascii=False).encode("utf-8")
           req = urllib.request.Request(
               webhook,
               data=payload,
