@@ -105,6 +105,46 @@
     .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
 
+    /* Довідка */
+    .help-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .help-card h2 {
+      color: var(--accent);
+      font-size: clamp(1.15rem, 3.5vw, 1.35rem);
+      margin-bottom: 10px;
+    }
+    .help-card h3 {
+      color: var(--text);
+      font-size: 1rem;
+      margin: 20px 0 8px;
+    }
+    .help-list {
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+    }
+    .help-list strong { color: var(--accent); }
+    .help-list code {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.85em;
+    }
+    .help-note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
     /* Суцільний фон топ-3 рядків + єдиний безшовний бліковий прохід по всьому рядку */
     .rank-row-1,
     .rank-row-2,
@@ -243,6 +283,7 @@
       th, td { padding: 9px 10px; font-size: 0.84rem; }
       .rank-row-1, .rank-row-2, .rank-row-3 { background-attachment: scroll; }
       .discord-fab { padding: 0 13px; height: 48px; }
+      .help-card { padding: 16px; }
     }
 
     @media (max-width: 480px) {
@@ -280,10 +321,11 @@
       </div>
     </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="weekly">Результати тижня</button>
-      <button class="tab-btn" data-tab="members">Учасники</button>
-      <button class="tab-btn" data-tab="leaders">Leaders</button>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="weekly" role="tab" aria-selected="true">Результати тижня</button>
+      <button type="button" class="tab-btn" data-tab="members" role="tab" aria-selected="false">Учасники</button>
+      <button type="button" class="tab-btn" data-tab="leaders" role="tab" aria-selected="false">Leaders</button>
+      <button type="button" class="tab-btn" data-tab="help" role="tab" aria-selected="false">Довідка</button>
     </div>
 
     <section class="tab-panel active" id="tab-weekly">
@@ -418,6 +460,42 @@
           </thead>
           <tbody id="tbody-leaders"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-help">
+      <div class="help-card">
+        <h2>Довідка клану [BCB-1]</h2>
+
+        <h3>Титули та Зала слави (Leaders)</h3>
+        <ul class="help-list">
+          <li><strong>Найактивніший Бурсучок</strong> — гравець із найбільшою кількістю проведених боїв за тиждень серед інших учасників.</li>
+          <li><strong>+1 до Зали слави</strong> — при отриманні титулу гравцю нараховується <code>+1</code> бал до Зали слави.</li>
+          <li><strong>Ліміт раз на тиждень</strong> — кожному учаснику титул додає <code>+1</code> бал до Зали слави лише раз на тиждень.</li>
+          <li><strong>Дата призначення титулу</strong> — показує, коли титул востаннє було зафіксовано за гравцем.</li>
+          <li><strong>Рівень і шкала титулів (Іскра → Легенда)</strong> — візуальний статус у вкладці <em>Leaders</em>, який зростає разом із кількістю титулів (<code>1–2</code> Іскра, <code>3–5</code> Бронза, <code>6–9</code> Срібло, <code>10–19</code> Сапфір, <code>20–34</code> Смарагд, <code>35–54</code> Аметист, <code>55–74</code> Золото, <code>75–99</code> Рубін, <code>100+</code> Легенда).</li>
+        </ul>
+
+        <h3>Таблиці та оновлення даних</h3>
+        <ul class="help-list">
+          <li><strong>Періодичність оновлення</strong> — таблиці оновлюються раз на 3 години через автоматичний збір (<code>update_stats.py</code> → <code>data.json</code>); таймер у шапці показує орієнтовний час до наступного проходу.</li>
+          <li><strong>Бої за тиждень, приріст урону та перемог</strong> — дельта показників за поточний тиждень. Стрілка <code>↓</code> поруч із числом означає падіння більш ніж на 30% відносно минулого тижня.</li>
+          <li><strong>Перемоги %, сер. урон і виживання %</strong> — показники у вкладці <em>Учасники</em>; при малій вибірці боїв вони можуть коливатися сильніше.</li>
+          <li><strong>Дні без боїв / АФК (тиждень та загалом)</strong> — лічильники простоїв за тиждень і загалом (<code>0 дн.</code> — зелений, далі по наростаючій).</li>
+          <li><strong>У клані з та Останній бій</strong> — допомагають відрізнити новачків і швидко побачити неактивних гравців.</li>
+        </ul>
+
+        <h3>Рекорди та часті питання</h3>
+        <ul class="help-list">
+          <li><strong>Результат минулого тижня</strong> — зафіксований знімок завершеного тижня для порівняння з поточним.</li>
+          <li><strong>Найкращий тиждень</strong> — командний рекорд клану за сумарним результатом та активністю.</li>
+          <li><strong>Чому цифри не змінилися одразу після бою?</strong> — зачекайте чергового оновлення або зробіть жорстке оновлення сторінки (<code>Ctrl+F5</code>).</li>
+          <li><strong>Баги або спірні підрахунки</strong> — пишіть у Discord клану (кнопка внизу праворуч) із нікнеймом гравця та скріншотом.</li>
+        </ul>
+
+        <p class="help-note">
+          Примітка: якщо змінюватимеш правила нарахування або пороги в <code>update_stats.py</code>, не забудь звірити цей список, щоб довідка не розходилася з кодом.
+        </p>
       </div>
     </section>
   </div>
@@ -610,9 +688,13 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
       });
     });
@@ -828,3 +910,4 @@
   </script>
 </body>
 </html>
+```[cite: 4]
