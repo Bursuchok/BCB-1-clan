@@ -16,6 +16,7 @@
       --green: #2ea043;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
     .container { max-width: 1220px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 20px; }
@@ -56,58 +57,71 @@
     input { flex: 1; min-width: 220px; max-width: 340px; }
     input:focus, select:focus { border-color: var(--accent); }
 
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      contain: layout paint;
+    }
     table { width: 100%; border-collapse: collapse; min-width: 860px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
     th { background: var(--card-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; user-select: none; }
     th:hover { color: var(--text); }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.03); }
+    tbody tr:hover td { filter: brightness(1.08); }
 
     .num { font-weight: 700; font-variant-numeric: tabular-nums; }
     .pos { color: #4ade80; font-weight: 700; }
-    .worse-soft { color: #f87171; font-weight: 700; }
+    .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
 
-    /* Топ-3 рядки у тижні з легким прозорим фоном і бліком */
-    .rank-row-1, .rank-row-2, .rank-row-3 {
-      position: relative;
-      overflow: hidden;
+    /* Рівний напівпрозорий фон топ-3 рядків + плавний бліковий пробіг без зсуву таблиці */
+    .rank-row-1 td,
+    .rank-row-2 td,
+    .rank-row-3 td {
+      background-size: 260% 100%;
+      background-repeat: no-repeat;
+      animation: rowSweep 7.5s ease-in-out infinite;
     }
     .rank-row-1 td {
-      background: linear-gradient(90deg, rgba(255, 215, 0, 0.14), rgba(255, 215, 0, 0.04));
+      background-color: rgba(255, 215, 0, 0.085);
+      background-image: linear-gradient(
+        105deg,
+        transparent 38%,
+        rgba(255, 232, 133, 0.14) 50%,
+        transparent 62%
+      );
+      border-bottom-color: rgba(255, 215, 0, 0.22);
     }
     .rank-row-2 td {
-      background: linear-gradient(90deg, rgba(203, 213, 225, 0.13), rgba(203, 213, 225, 0.03));
+      background-color: rgba(203, 213, 225, 0.075);
+      background-image: linear-gradient(
+        105deg,
+        transparent 38%,
+        rgba(241, 245, 249, 0.12) 50%,
+        transparent 62%
+      );
+      border-bottom-color: rgba(203, 213, 225, 0.2);
+      animation-delay: 1.5s;
     }
     .rank-row-3 td {
-      background: linear-gradient(90deg, rgba(217, 119, 6, 0.14), rgba(217, 119, 6, 0.04));
+      background-color: rgba(217, 119, 6, 0.085);
+      background-image: linear-gradient(
+        105deg,
+        transparent 38%,
+        rgba(251, 146, 60, 0.12) 50%,
+        transparent 62%
+      );
+      border-bottom-color: rgba(217, 119, 6, 0.22);
+      animation-delay: 3s;
     }
-    .rank-row-1::after, .rank-row-2::after, .rank-row-3::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-120%) skewX(-20deg);
-      pointer-events: none;
-      animation: rowShine 6.5s ease-in-out infinite;
-    }
-    .rank-row-1::after {
-      background: linear-gradient(90deg, transparent, rgba(255, 230, 128, 0.14), transparent);
-    }
-    .rank-row-2::after {
-      background: linear-gradient(90deg, transparent, rgba(241, 245, 249, 0.12), transparent);
-      animation-delay: 1.4s;
-    }
-    .rank-row-3::after {
-      background: linear-gradient(90deg, transparent, rgba(251, 146, 60, 0.12), transparent);
-      animation-delay: 2.8s;
-    }
-    @keyframes rowShine {
-      0%, 74% { transform: translateX(-120%) skewX(-20deg); }
-      100% { transform: translateX(240%) skewX(-20deg); }
+    @keyframes rowSweep {
+      0%, 68% { background-position: 120% 0; }
+      100% { background-position: -20% 0; }
     }
 
-    /* Градації перемог % */
     .wr-0  { color: #991b1b; font-weight: 700; }
     .wr-20 { color: #ef4444; font-weight: 700; }
     .wr-40 { color: #facc15; font-weight: 700; }
@@ -116,13 +130,11 @@
     .wr-70 { color: #c084fc; font-weight: 700; }
     .wr-80 { color: #ffd166; font-weight: 700; }
 
-    /* Градації АФК */
     .afk-0 { color: #4ade80; font-weight: 700; }
     .afk-1 { color: #facc15; font-weight: 700; }
     .afk-2 { color: #ef4444; font-weight: 700; }
     .afk-3 { color: #991b1b; font-weight: 700; }
 
-    /* Градації середнього урону */
     .dmg-1 { color: #94a3b8; font-weight: 700; }
     .dmg-2 { color: #e2e8f0; font-weight: 700; }
     .dmg-3 { color: #4ade80; font-weight: 700; }
@@ -131,13 +143,9 @@
     .dmg-6 { color: #ffd166; font-weight: 700; }
 
     .role-badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: #2d333b;
-      color: #c9d1d9;
-      margin-left: 6px;
-      border: 1px solid #3d444d;
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;
+      background: #2d333b; color: #c9d1d9; margin-left: 6px; border: 1px solid #3d444d;
+      white-space: nowrap;
     }
     .role-leader { background: rgba(243, 156, 18, 0.18); border-color: #f39c12; color: #ffd37a; font-weight: 700; }
     .role-deputy { background: rgba(88, 166, 255, 0.18); border-color: #58a6ff; color: #b6dcff; font-weight: 700; }
@@ -161,7 +169,7 @@
     }
     @keyframes chipShine {
       0%, 72% { transform: translateX(-140%) skewX(-22deg); }
-      100% { transform: translateX(240%) skewX(-22deg); }
+      100% { transform: translateX(220%) skewX(-22deg); }
     }
     .tier-0 { --shine-alpha: 0.12; --shine-speed: 6.5s; background: linear-gradient(135deg, #1b2028, #272d37); border-color: #485260; color: #cfd7e3; }
     .tier-1 { --shine-alpha: 0.18; --shine-speed: 5.8s; background: linear-gradient(135deg, #2d333d, #444c59); border-color: #8b949e; color: #f0f6fc; box-shadow: 0 0 8px rgba(139,148,158,0.22); }
@@ -245,6 +253,22 @@
             </tr>
           </thead>
           <tbody id="tbody-last"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Найкращий тиждень</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Період</th>
+              <th>Гравець</th>
+              <th>Боїв за тиждень</th>
+              <th>Приріст урону</th>
+              <th>Перемог за тиждень</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-best"></tbody>
         </table>
       </div>
     </section>
@@ -404,6 +428,7 @@
         populateRoles();
         renderCurrentWeek();
         renderLastWeek();
+        renderBestWeek();
         renderMembers();
         renderLeaders();
       } catch (e) {
@@ -459,9 +484,9 @@
           <tr class="${rowCls}">
             <td class="num">${i + 1}</td>
             <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
-            <td class="num ${droppedBattles ? 'worse-soft' : (p.weekly_battles > 0 ? 'pos' : '')}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles || 0}${droppedBattles ? ' ↓' : ''}</td>
-            <td class="num ${droppedDmg ? 'worse-soft' : ''}">${(p.weekly_dmg || 0) >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-            <td class="num ${droppedWins ? 'worse-soft' : ''}">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
+            <td class="num ${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles || 0}${droppedBattles ? '<span class="drop-arrow">↓</span>' : ''}</td>
+            <td class="num">${(p.weekly_dmg || 0) >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}${droppedDmg ? '<span class="drop-arrow">↓</span>' : ''}</td>
+            <td class="num">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}${droppedWins ? '<span class="drop-arrow">↓</span>' : ''}</td>
             <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
             <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
             <td class="num">${(p.battles || 0).toLocaleString('uk-UA')}</td>
@@ -486,6 +511,24 @@
           <td class="num">${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
         </tr>
       `).join('');
+    }
+
+    function renderBestWeek() {
+      const best = state.best_week;
+      const tbody = document.getElementById('tbody-best');
+      if (!best || !best.nickname) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Рекорд ще не зафіксовано</td></tr>';
+        return;
+      }
+      tbody.innerHTML = `
+        <tr class="rank-row-1">
+          <td class="num">${best.period || '—'}</td>
+          <td><strong>${best.nickname}</strong></td>
+          <td class="num pos">+${best.weekly_battles || 0}</td>
+          <td class="num">${(best.weekly_dmg || 0) >= 0 ? '+' : ''}${(best.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
+          <td class="num">${(best.weekly_wins || 0) >= 0 ? '+' : ''}${best.weekly_wins || 0}</td>
+        </tr>
+      `;
     }
 
     function renderMembers() {
