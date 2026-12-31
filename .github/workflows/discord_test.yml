@@ -37,7 +37,7 @@ jobs:
           cw = data.get("current_week") or {}
           source_week = lw if lw.get("players") else cw
 
-          period = source_week.get("period") or "Поточний тиждень"
+          period = source_week.get("period") or "—"
           players = list(source_week.get("players") or [])
           players.sort(key=lambda x: x.get("weekly_battles", 0), reverse=True)
 
@@ -52,7 +52,6 @@ jobs:
           medals = ["🥇", "🥈", "🥉"]
           top_lines = []
           for idx, p in enumerate(players[:3]):
-              medal = medals[idx]
               nick = p.get("nickname", "—")
               wb = int(p.get("weekly_battles", 0) or 0)
               wd = int(p.get("weekly_dmg", 0) or 0)
@@ -60,13 +59,13 @@ jobs:
               total_sum = wb + wd + ww
 
               top_lines.append(
-                  f"{medal} {idx + 1}. {nick} "
+                  f"{medals[idx]} {idx + 1}. {nick} "
                   f"(+{wb:,}) ({wd:+,}) (+{ww:,}) "
                   f"— разом: {total_sum:+,}"
               )
 
           if not top_lines:
-              top_lines.append("Немає даних за тиждень.")
+              top_lines.append("Немає даних у data.json.")
 
           parts = [
               f"РЕЗУЛЬТАТИ ТИЖНЯ ({period})",
