@@ -3,149 +3,308 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Статистика клану [BCB-1]</title>
+  <title>Клан [BCB-1] — Активність і склад</title>
   <style>
     :root {
       --bg: #0f1216;
       --card: #1a1f26;
+      --card-2: #14181e;
       --accent: #f39c12;
       --text: #e6edf3;
       --muted: #8b949e;
       --border: #2d333b;
       --green: #2ea043;
+      --blue: #58a6ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 960px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 24px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
     h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 1px; }
-    .updated { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f1216; border-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-title { font-size: 1.15rem; margin: 24px 0 12px; color: var(--accent); }
     .leader-card {
       background: linear-gradient(135deg, #241f14, var(--card));
       border: 1px solid var(--accent);
       border-radius: 12px;
-      padding: 18px 22px;
-      margin-bottom: 24px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
-    .leader-title { font-size: 0.85rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-    .leader-name { font-size: 1.5rem; font-weight: 700; }
-    .leader-stat { font-size: 1.1rem; color: var(--green); font-weight: 600; }
-    .controls { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    input[type="text"] {
+    .leader-label { font-size: 0.8rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    .leader-name { font-size: 1.4rem; font-weight: 700; }
+    .leader-stat { font-size: 1.1rem; color: var(--green); font-weight: 700; }
+
+    .controls { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 14px; border-radius: 8px; width: 100%; max-width: 300px; outline: none;
+      padding: 10px 14px; border-radius: 8px; outline: none;
     }
-    input[type="text"]:focus { border-color: var(--accent); }
+    input { flex: 1; min-width: 220px; max-width: 340px; }
+    input:focus, select:focus { border-color: var(--accent); }
+
     .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: #14181e; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; cursor: pointer; user-select: none; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: var(--card-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; user-select: none; }
     th:hover { color: var(--text); }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.03); }
-    .pos { color: var(--green); font-weight: 600; }
-    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; background: #2d333b; color: var(--muted); }
+    .pos { color: var(--green); font-weight: 700; }
+    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; background: #2d333b; color: var(--muted); margin-left: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Клан [BCB-1] — Статистика</h1>
-      <div class="updated" id="updated-at">Завантаження даних...</div>
+      <h1>Клан [BCB-1]</h1>
+      <div class="meta" id="meta-line">Завантаження даних...</div>
     </header>
 
-    <div class="leader-card" id="leader-box" style="display:none;">
-      <div>
-        <div class="leader-title">🏆 Лідер тижня за активністю</div>
-        <div class="leader-name" id="leader-name">—</div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="weekly">Результати тижня</button>
+      <button class="tab-btn" data-tab="members">Учасники</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-weekly">
+      <div class="leader-card" id="leader-box" style="display:none;">
+        <div>
+          <div class="leader-label">Лідер поточного тижня за діями (бої)</div>
+          <div class="leader-name" id="leader-name">—</div>
+        </div>
+        <div class="leader-stat" id="leader-stat">+0 боїв</div>
       </div>
-      <div class="leader-stat" id="leader-stat">+0 боїв</div>
-    </div>
 
-    <div class="controls">
-      <input type="text" id="search" placeholder="Пошук гравця за ніком...">
-    </div>
+      <div class="controls">
+        <input type="text" id="search-weekly" placeholder="Пошук гравця...">
+      </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th data-sort="nickname">Нікнейм</th>
-            <th data-sort="battles">Боїв</th>
-            <th data-sort="weekly_battles">За тиждень ▾</th>
-            <th data-sort="winrate">Перемоги %</th>
-            <th data-sort="avg_dmg">Сер. урон</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-sort-w="nickname">Нікнейм</th>
+              <th data-sort-w="weekly_battles">Боїв за тиждень ▾</th>
+              <th data-sort-w="weekly_dmg">Приріст урону</th>
+              <th data-sort-w="weekly_wins">Перемог за тиждень</th>
+              <th data-sort-w="battles">Всього боїв</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-current"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title" id="last-week-title">Результат минулого тижня</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Нікнейм</th>
+              <th>Боїв за тиждень</th>
+              <th>Приріст урону</th>
+              <th>Перемог за тиждень</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-last"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-members">
+      <div class="controls">
+        <input type="text" id="search-members" placeholder="Пошук у складі клану...">
+        <select id="role-filter">
+          <option value="">Усі ролі</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-sort-m="nickname">Нікнейм</th>
+              <th data-sort-m="battles">Боїв</th>
+              <th data-sort-m="winrate">Перемоги %</th>
+              <th data-sort-m="avg_dmg">Сер. урон</th>
+              <th data-sort-m="survival_rate">Виживання %</th>
+              <th data-sort-m="joined_at">У клані з</th>
+              <th data-sort-m="last_battle_time">Останній бій</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-members"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
-    let players = [];
-    let sortKey = 'weekly_battles';
-    let sortAsc = false;
+    let state = null;
+    let wSort = { key: 'weekly_battles', asc: false };
+    let mSort = { key: 'battles', asc: false };
+
+    function fmtDate(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts * 1000);
+      return d.toISOString().slice(0, 10);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
 
     async function loadData() {
       try {
         const res = await fetch('data.json?t=' + Date.now());
-        const data = await res.json();
-        document.getElementById('updated-at').textContent = 'Оновлено: ' + data.updated_at;
-        players = data.players || [];
-        renderLeader();
-        renderTable();
+        state = await res.json();
+        const period = state.current_week?.period || 'Поточний тиждень';
+        document.getElementById('meta-line').textContent =
+          `Оновлено: ${state.updated_at || '—'} · Період: ${period}`;
+
+        const lastPeriod = state.last_week?.period;
+        if (lastPeriod) {
+          document.getElementById('last-week-title').textContent = `Результат минулого тижня (${lastPeriod})`;
+        }
+
+        populateRoles();
+        renderCurrentWeek();
+        renderLastWeek();
+        renderMembers();
       } catch (e) {
-        document.getElementById('updated-at').textContent = 'Не вдалося завантажити data.json';
+        document.getElementById('meta-line').textContent = 'Не вдалося завантажити data.json';
       }
     }
 
-    function renderLeader() {
-      if (!players.length) return;
-      const top = [...players].sort((a, b) => b.weekly_battles - a.weekly_battles)[0];
+    function populateRoles() {
+      const sel = document.getElementById('role-filter');
+      const roles = [...new Set((state.members || []).map(m => m.role).filter(Boolean))];
+      sel.innerHTML = '<option value="">Усі ролі</option>' +
+        roles.map(r => `<option value="${r}">${r}</option>`).join('');
+    }
+
+    function renderCurrentWeek() {
+      const q = document.getElementById('search-weekly').value.toLowerCase();
+      const rows = [...(state.current_week?.players || [])]
+        .filter(p => p.nickname.toLowerCase().includes(q))
+        .sort((a, b) => {
+          const va = a[wSort.key], vb = b[wSort.key];
+          if (typeof va === 'string') return wSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
+          return wSort.asc ? va - vb : vb - va;
+        });
+
+      const top = [...(state.current_week?.players || [])].sort((a, b) => b.weekly_battles - a.weekly_battles)[0];
       if (top && top.weekly_battles > 0) {
         document.getElementById('leader-box').style.display = 'flex';
         document.getElementById('leader-name').textContent = top.nickname;
         document.getElementById('leader-stat').textContent = `+${top.weekly_battles} боїв`;
+      } else {
+        document.getElementById('leader-box').style.display = 'none';
       }
-    }
 
-    function renderTable() {
-      const q = document.getElementById('search').value.toLowerCase();
-      const filtered = players
-        .filter(p => p.nickname.toLowerCase().includes(q))
-        .sort((a, b) => {
-          const valA = a[sortKey], valB = b[sortKey];
-          if (typeof valA === 'string') return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
-          return sortAsc ? valA - valB : valB - valA;
-        });
-
-      const tbody = document.getElementById('tbody');
-      tbody.innerHTML = filtered.map((p, i) => `
+      const tbody = document.getElementById('tbody-current');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Немає даних для відображення</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((p, i) => `
         <tr>
           <td>${i + 1}</td>
-          <td><strong>${p.nickname}</strong> <span class="badge">${p.role || ''}</span></td>
-          <td>${p.battles.toLocaleString('uk-UA')}</td>
+          <td><strong>${p.nickname}</strong><span class="badge">${p.role || ''}</span></td>
           <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td>${p.winrate.toFixed(2)}%</td>
-          <td>${p.avg_dmg.toLocaleString('uk-UA')}</td>
+          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
+          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
+          <td>${(p.battles || 0).toLocaleString('uk-UA')}</td>
         </tr>
       `).join('');
     }
 
-    document.getElementById('search').addEventListener('input', renderTable);
-    document.querySelectorAll('th[data-sort]').forEach(th => {
+    function renderLastWeek() {
+      const rows = state.last_week?.players || [];
+      const tbody = document.getElementById('tbody-last');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає зафіксованого минулого тижня</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${p.nickname}</strong></td>
+          <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
+          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
+          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMembers() {
+      const q = document.getElementById('search-members').value.toLowerCase();
+      const role = document.getElementById('role-filter').value;
+      const rows = [...(state.members || [])]
+        .filter(m => (!role || m.role === role) && m.nickname.toLowerCase().includes(q))
+        .sort((a, b) => {
+          const va = a[mSort.key], vb = b[mSort.key];
+          if (typeof va === 'string') return mSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
+          return mSort.asc ? va - vb : vb - va;
+        });
+
+      const tbody = document.getElementById('tbody-members');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Учасників не знайдено</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${m.nickname}</strong><span class="badge">${m.role || ''}</span></td>
+          <td>${(m.battles || 0).toLocaleString('uk-UA')}</td>
+          <td>${(m.winrate || 0).toFixed(2)}%</td>
+          <td>${(m.avg_dmg || 0).toLocaleString('uk-UA')}</td>
+          <td>${(m.survival_rate || 0).toFixed(1)}%</td>
+          <td>${fmtDate(m.joined_at)}</td>
+          <td>${fmtDate(m.last_battle_time)}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('search-weekly').addEventListener('input', renderCurrentWeek);
+    document.getElementById('search-members').addEventListener('input', renderMembers);
+    document.getElementById('role-filter').addEventListener('change', renderMembers);
+
+    document.querySelectorAll('th[data-sort-w]').forEach(th => {
       th.addEventListener('click', () => {
-        const key = th.dataset.sort;
-        if (sortKey === key) sortAsc = !sortAsc;
-        else { sortKey = key; sortAsc = false; }
-        renderTable();
+        const key = th.dataset.sortW;
+        wSort = { key, asc: wSort.key === key ? !wSort.asc : false };
+        renderCurrentWeek();
+      });
+    });
+
+    document.querySelectorAll('th[data-sort-m]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sortM;
+        mSort = { key, asc: mSort.key === key ? !mSort.asc : false };
+        renderMembers();
       });
     });
 
