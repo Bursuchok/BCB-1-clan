@@ -1,17 +1,189 @@
 {
-  "updated_at": "Очікування підключення API (якщо побачили це повідомлення, їдіть перекусіть)",
+  "updated_at": "Тестовий знімок (привиди)",
   "week_baseline": {
-    "monday_key": "",
+    "monday_key": "2026-12-28",
     "snapshots": {}
   },
   "current_week": {
-    "period": "Очікування першого збору (чекаємо...)",
-    "players": []
+    "period": "28.12 – 04.01.2027",
+    "players": [
+      {
+        "account_id": "900001",
+        "nickname": "Ghost_Epic100",
+        "role": "Commander",
+        "battles": 54210,
+        "weekly_battles": 312,
+        "weekly_wins": 195,
+        "weekly_dmg": 640000
+      },
+      {
+        "account_id": "900002",
+        "nickname": "Ghost_Ruby",
+        "role": "Combat Officer",
+        "battles": 38900,
+        "weekly_battles": 240,
+        "weekly_wins": 139,
+        "weekly_dmg": 490000
+      },
+      {
+        "account_id": "900003",
+        "nickname": "Ghost_Gold",
+        "role": "Private",
+        "battles": 21500,
+        "weekly_battles": 148,
+        "weekly_wins": 84,
+        "weekly_dmg": 275000
+      },
+      {
+        "account_id": "900004",
+        "nickname": "Ghost_Violet",
+        "role": "Private",
+        "battles": 14200,
+        "weekly_battles": 79,
+        "weekly_wins": 41,
+        "weekly_dmg": 130000
+      },
+      {
+        "account_id": "900005",
+        "nickname": "Ghost_Blue",
+        "role": "Recruit",
+        "battles": 8600,
+        "weekly_battles": 34,
+        "weekly_wins": 18,
+        "weekly_dmg": 55000
+      },
+      {
+        "account_id": "900006",
+        "nickname": "Ghost_Gray",
+        "role": "Recruit",
+        "battles": 4300,
+        "weekly_battles": 12,
+        "weekly_wins": 6,
+        "weekly_dmg": 19000
+      },
+      {
+        "account_id": "900007",
+        "nickname": "Ghost_Zero",
+        "role": "Recruit",
+        "battles": 1200,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0
+      }
+    ]
   },
   "last_week": {
-    "period": "",
-    "players": []
+    "period": "21.12 – 28.12.2026",
+    "players": [
+      {
+        "account_id": "900001",
+        "nickname": "Ghost_Epic100",
+        "weekly_battles": 290,
+        "weekly_dmg": 580000,
+        "weekly_wins": 171
+      },
+      {
+        "account_id": "900002",
+        "nickname": "Ghost_Ruby",
+        "weekly_battles": 205,
+        "weekly_dmg": 410000,
+        "weekly_wins": 118
+      }
+    ]
   },
-  "leaders": {},
-  "members": []
+  "leaders": {
+    "900001": { "nickname": "Ghost_Epic100", "count": 105 },
+    "900002": { "nickname": "Ghost_Ruby", "count": 58 },
+    "900003": { "nickname": "Ghost_Gold", "count": 31 },
+    "900004": { "nickname": "Ghost_Violet", "count": 14 },
+    "900005": { "nickname": "Ghost_Blue", "count": 5 },
+    "900006": { "nickname": "Ghost_Gray", "count": 1 },
+    "900007": { "nickname": "Ghost_Zero", "count": 0 }
+  },
+  "members": [
+    {
+      "account_id": "900001",
+      "nickname": "Ghost_Epic100",
+      "role": "Commander",
+      "battles": 54210,
+      "winrate": 61.4,
+      "avg_dmg": 2480,
+      "survival_rate": 38.2,
+      "joined_at": 1672531200,
+      "last_battle_time": 1767139200,
+      "leader_wins": 105
+    },
+    {
+      "account_id": "900002",
+      "nickname": "Ghost_Ruby",
+      "role": "Combat Officer",
+      "battles": 38900,
+      "winrate": 57.8,
+      "avg_dmg": 2120,
+      "survival_rate": 34.5,
+      "joined_at": 1688169600,
+      "last_battle_time": 1767052800,
+      "leader_wins": 58
+    },
+    {
+      "account_id": "900003",
+      "nickname": "Ghost_Gold",
+      "role": "Private",
+      "battles": 21500,
+      "winrate": 54.2,
+      "avg_dmg": 1790,
+      "survival_rate": 31.0,
+      "joined_at": 1704067200,
+      "last_battle_time": 1766966400,
+      "leader_wins": 31
+    },
+    {
+      "account_id": "900004",
+      "nickname": "Ghost_Violet",
+      "role": "Private",
+      "battles": 14200,
+      "winrate": 52.1,
+      "avg_dmg": 1610,
+      "survival_rate": 29.4,
+      "joined_at": 1719792000,
+      "last_battle_time": 1766707200,
+      "leader_wins": 14
+    },
+    {
+      "account_id": "900005",
+      "nickname": "Ghost_Blue",
+      "role": "Recruit",
+      "battles": 8600,
+      "winrate": 49.7,
+      "avg_dmg": 1340,
+      "survival_rate": 26.8,
+      "joined_at": 1735689600,
+      "last_battle_time": 1766275200,
+      "leader_wins": 5
+    },
+    {
+      "account_id": "900006",
+      "nickname": "Ghost_Gray",
+      "role": "Recruit",
+      "battles": 4300,
+      "winrate": 48.2,
+      "avg_dmg": 1120,
+      "survival_rate": 24.1,
+      "joined_at": 1751328000,
+      "last_battle_time": 1765584000,
+      "leader_wins": 1
+    },
+    {
+      "account_id": "900007",
+      "nickname": "Ghost_Zero",
+      "role": "Recruit",
+      "battles": 1200,
+      "winrate": 46.0,
+      "avg_dmg": 910,
+      "survival_rate": 21.0,
+      "joined_at": 1764547200,
+      "last_battle_time": 1764806400,
+      "leader_wins": 0
+    }
+  ]
 }
