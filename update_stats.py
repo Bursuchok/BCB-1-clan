@@ -40,6 +40,7 @@ def main():
     prev_monday_key = baseline.get("monday_key", "")
     prev_snapshots = baseline.get("snapshots", {})
     last_week = old_data.get("last_week", {"period": "", "players": []})
+    leaders_map = old_data.get("leaders", {})
 
     clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
     clan = next(
@@ -64,13 +65,22 @@ def main():
             if info:
                 stats_map[str(aid)] = info
 
+    # Перехід тижня (понеділок -> понеділок): нагороджуємо Найактивнішого Бурсучка
     if prev_monday_key and prev_monday_key != monday_key:
         prev_current = old_data.get("current_week", {})
-        if prev_current.get("players"):
+        prev_players = prev_current.get("players", [])
+        if prev_players:
             last_week = {
                 "period": prev_current.get("period", prev_monday_key),
-                "players": prev_current["players"],
+                "players": prev_players,
             }
+            top_player = max(prev_players, key=lambda x: x.get("weekly_battles", 0))
+            if top_player.get("weekly_battles", 0) > 0:
+                winner_id = str(top_player["account_id"])
+                entry = leaders_map.get(winner_id, {"nickname": top_player["nickname"], "count": 0})
+                entry["nickname"] = top_player["nickname"]
+                entry["count"] = entry.get("count", 0) + 1
+                leaders_map[winner_id] = entry
         prev_snapshots = {}
 
     if not prev_snapshots:
@@ -102,6 +112,10 @@ def main():
         nick = info.get("nickname", aid)
         role = meta.get("role_i18n") or meta.get("role", "")
 
+        # Актуалізуємо нікнейм у таблиці лідерів, якщо гравець його змінив
+        if aid in leaders_map:
+            leaders_map[aid]["nickname"] = nick
+
         base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
         w_battles = max(0, battles - base.get("battles", battles))
         w_wins = max(0, wins - base.get("wins", wins))
@@ -127,6 +141,7 @@ def main():
             "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
             "joined_at": meta.get("joined_at", 0),
             "last_battle_time": info.get("last_battle_time", 0),
+            "leader_wins": leaders_map.get(aid, {}).get("count", 0),
         })
 
     current_players.sort(key=lambda x: x["weekly_battles"], reverse=True)
@@ -143,6 +158,7 @@ def main():
             "players": current_players,
         },
         "last_week": last_week,
+        "leaders": leaders_map,
         "members": members_list,
     }
 
