@@ -14,7 +14,6 @@
       --muted: #8b949e;
       --border: #2d333b;
       --green: #2ea043;
-      --blue: #58a6ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
@@ -67,6 +66,36 @@
     .pos { color: var(--green); font-weight: 700; }
     .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; background: #2d333b; color: var(--muted); margin-left: 6px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
+
+    /* Картки нікнеймів для вкладки Leaders */
+    .nick-chip {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .tier-0 { background: #14181e; color: #c9d1d9; }
+    .tier-1 { background: #2a2e35; border-color: #6e7681; color: #e6edf3; }
+    .tier-2 { background: linear-gradient(90deg, #1b3248, #22476b); border-color: #58a6ff; color: #d8ecff; }
+    .tier-3 { background: linear-gradient(90deg, #2f1f47, #4a2a6b); border-color: #bc8cff; color: #f3e8ff; }
+    .tier-4 { background: linear-gradient(90deg, #422b0f, #6e4512); border-color: #f39c12; color: #fff3d6; }
+    .tier-5 { background: linear-gradient(90deg, #4d1616, #8f2319); border-color: #ff7b72; color: #ffe4e1; }
+    .tier-6 {
+      background: linear-gradient(270deg, #ff5e00, #ffd700, #ff0080, #7928ca, #00dfd8);
+      background-size: 300% 300%;
+      border-color: #ffd700;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.55);
+      animation: epicGlow 6s ease infinite;
+    }
+    @keyframes epicGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .title-count { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -79,6 +108,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="weekly">Результати тижня</button>
       <button class="tab-btn" data-tab="members">Учасники</button>
+      <button class="tab-btn" data-tab="leaders">Leaders</button>
     </div>
 
     <section class="tab-panel active" id="tab-weekly">
@@ -153,6 +183,26 @@
         </table>
       </div>
     </section>
+
+    <section class="tab-panel" id="tab-leaders">
+      <div class="controls">
+        <input type="text" id="search-leaders" placeholder="Пошук у рейтингу лідерів...">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Гравець</th>
+              <th>Титул Найактивнішого Бурсучка</th>
+              <th>У клані з</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-leaders"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -164,6 +214,16 @@
       if (!ts) return '—';
       const d = new Date(ts * 1000);
       return d.toISOString().slice(0, 10);
+    }
+
+    function getTierClass(count) {
+      if (count >= 100) return 'tier-6';
+      if (count >= 50) return 'tier-5';
+      if (count >= 25) return 'tier-4';
+      if (count >= 10) return 'tier-3';
+      if (count >= 3) return 'tier-2';
+      if (count >= 1) return 'tier-1';
+      return 'tier-0';
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -192,6 +252,7 @@
         renderCurrentWeek();
         renderLastWeek();
         renderMembers();
+        renderLeaders();
       } catch (e) {
         document.getElementById('meta-line').textContent = 'Не вдалося завантажити data.json';
       }
@@ -288,9 +349,43 @@
       `).join('');
     }
 
+    function renderLeaders() {
+      const q = document.getElementById('search-leaders').value.toLowerCase();
+      const leadersObj = state.leaders || {};
+      const byId = new Map();
+
+      (state.members || []).forEach(m => {
+        const count = m.leader_wins ?? leadersObj[m.account_id]?.count ?? 0;
+        byId.set(String(m.account_id), {
+          nickname: m.nickname,
+          count,
+          joined_at: m.joined_at || 0
+        });
+      });
+
+      const rows = [...byId.values()]
+        .filter(r => r.nickname.toLowerCase().includes(q))
+        .sort((a, b) => b.count - a.count || a.nickname.localeCompare(b.nickname));
+
+      const tbody = document.getElementById('tbody-leaders');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Ще немає даних про лідерів</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><span class="nick-chip ${getTierClass(r.count)}">${r.nickname}</span></td>
+          <td class="title-count">${r.count}</td>
+          <td>${fmtDate(r.joined_at)}</td>
+        </tr>
+      `).join('');
+    }
+
     document.getElementById('search-weekly').addEventListener('input', renderCurrentWeek);
     document.getElementById('search-members').addEventListener('input', renderMembers);
     document.getElementById('role-filter').addEventListener('change', renderMembers);
+    document.getElementById('search-leaders').addEventListener('input', renderLeaders);
 
     document.querySelectorAll('th[data-sort-w]').forEach(th => {
       th.addEventListener('click', () => {
