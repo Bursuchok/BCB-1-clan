@@ -1,0 +1,110 @@
+name: Send Current Stats to Discord
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Send current stats embed to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SITE_URL: "https://bursuchok.github.io/BCB-1-clan/"
+        run: |
+          python - <<'EOF'
+          import json, os, sys, urllib.request
+
+          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not webhook:
+              print("DISCORD_WEBHOOK_URL не задано в GitHub Secrets.")
+              sys.exit(1)
+
+          with open("data.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          site_url = os.environ.get("SITE_URL", "").strip()
+
+          # Беремо результати тижня (якщо є last_week з гравцями — беремо їх, інакше поточний тиждень)
+          lw = data.get("last_week") or {}
+          cw = data.get("current_week") or {}
+          use_last = bool(lw.get("players"))
+          source_week = lw if use_last else cw
+
+          period = source_week.get("period") or "Поточний період"
+          players = list(source_week.get("players") or [])
+          players.sort(key=lambda x: x.get("weekly_battles", 0), reverse=True)
+
+          # Нік гравця, у якого титул найкращого (пріоритет: last_week_winner -> title_meta -> топ-1)
+          winner = data.get("last_week_winner") or {}
+          title_meta = data.get("title_meta") or {}
+          winner_nick = (
+              winner.get("nickname")
+              or title_meta.get("holder_nick")
+              or (players[0].get("nickname") if players else "—")
+          )
+          winner_battles = winner.get(
+              "weekly_battles",
+              players[0].get("weekly_battles", 0) if players else 0,
+          )
+
+          best = data.get("best_week") or {}
+          is_record = bool(
+              best.get("nickname") == winner_nick
+              and best.get("weekly_battles", 0) > 0
+              and best.get("weekly_battles", 0) <= int(winner_battles or 0)
+          )
+
+          lines = []
+          for idx, p in enumerate(players[:10], start=1):
+              nick = p.get("nickname", "—")
+              wb = int(p.get("weekly_battles", 0) or 0)
+              wd = int(p.get("weekly_dmg", 0) or 0)
+              ww = int(p.get("weekly_wins", 0) or 0)
+              afk_w = int(p.get("week_afk_days", 0) or 0)
+              afk_t = int(p.get("total_afk_days", 0) or 0)
+              lines.append(
+                  f"**{idx}. {nick}** — `+{wb}` боїв | `{wd:+,}` урону | `+{ww}` перем. | АФК: `{afk_w}`/`{afk_t}`"
+              )
+
+          desc_parts = [
+              f"🏆 **Титул найкращого:** **{winner_nick}** (`+{winner_battles}` боїв)"
+              + (" *(рекорд клану!)*" if is_record else "")
+          ]
+          if site_url:
+              desc_parts.append(f"🔗 [Більше інформації на сайті]({site_url})")
+
+          embed = {
+              "title": f"[BCB-1] Результати тижня ({period})",
+              "description": "\n".join(desc_parts),
+              "color": 0xF39C12,
+              "fields": [
+                  {
+                      "name": "Результати тижня",
+                      "value": ("\n".join(lines)[:1024] if lines else "Немає даних"),
+                      "inline": False,
+                  }
+              ],
+              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
+          }
+
+          payload = json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8")
+          req = urllib.request.Request(
+              webhook,
+              data=payload,
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "BCB1-Discord-Notifier/1.0",
+              },
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              print(f"Discord HTTP {resp.status}")
+          EOF
