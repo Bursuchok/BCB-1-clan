@@ -120,29 +120,18 @@
     .help-card h3 {
       color: var(--text);
       font-size: 1rem;
-      margin: 20px 0 8px;
+      margin: 18px 0 8px;
     }
     .help-list {
       padding-left: 20px;
       display: grid;
-      gap: 8px;
+      gap: 7px;
     }
     .help-list strong { color: var(--accent); }
-    .help-list code {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 0.85em;
-    }
-    .help-note {
-      margin-top: 18px;
-      padding: 12px 14px;
-      background: var(--card-2);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
+    .help-updated {
+      margin-top: 16px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     /* Суцільний фон топ-3 рядків + єдиний безшовний бліковий прохід по всьому рядку */
@@ -467,35 +456,33 @@
       <div class="help-card">
         <h2>Довідка клану [BCB-1]</h2>
 
-        <h3>Титули та Зала слави (Leaders)</h3>
+        <h3>Титули та Зала слави</h3>
         <ul class="help-list">
           <li><strong>Найактивніший Бурсучок</strong> — гравець із найбільшою кількістю проведених боїв за тиждень серед інших учасників.</li>
-          <li><strong>+1 до Зали слави</strong> — при отриманні титулу гравцю нараховується <code>+1</code> бал до Зали слави.</li>
-          <li><strong>Ліміт раз на тиждень</strong> — кожному учаснику титул додає <code>+1</code> бал до Зали слави лише раз на тиждень.</li>
-          <li><strong>Дата призначення титулу</strong> — показує, коли титул востаннє було зафіксовано за гравцем.</li>
-          <li><strong>Рівень і шкала титулів (Іскра → Легенда)</strong> — візуальний статус у вкладці <em>Leaders</em>, який зростає разом із кількістю титулів (<code>1–2</code> Іскра, <code>3–5</code> Бронза, <code>6–9</code> Срібло, <code>10–19</code> Сапфір, <code>20–34</code> Смарагд, <code>35–54</code> Аметист, <code>55–74</code> Золото, <code>75–99</code> Рубін, <code>100+</code> Легенда).</li>
+          <li><strong>+1 до Зали слави</strong> — нараховується гравцю при отриманні титулу.</li>
+          <li><strong>Раз на тиждень</strong> — кожному учаснику титул додає +1 до Зали слави лише раз на тиждень.</li>
+          <li><strong>Дата призначення титулу</strong> — дата останнього присвоєння титулу.</li>
+          <li><strong>Шкала титулів</strong> — 1–2 Іскра, 3–5 Бронза, 6–9 Срібло, 10–19 Сапфір, 20–34 Смарагд, 35–54 Аметист, 55–74 Золото, 75–99 Рубін, 100+ Легенда.</li>
         </ul>
 
-        <h3>Таблиці та оновлення даних</h3>
+        <h3>Таблиці та показники</h3>
         <ul class="help-list">
-          <li><strong>Періодичність оновлення</strong> — таблиці оновлюються раз на 3 години через автоматичний збір (<code>update_stats.py</code> → <code>data.json</code>); таймер у шапці показує орієнтовний час до наступного проходу.</li>
-          <li><strong>Бої за тиждень, приріст урону та перемог</strong> — дельта показників за поточний тиждень. Стрілка <code>↓</code> поруч із числом означає падіння більш ніж на 30% відносно минулого тижня.</li>
-          <li><strong>Перемоги %, сер. урон і виживання %</strong> — показники у вкладці <em>Учасники</em>; при малій вибірці боїв вони можуть коливатися сильніше.</li>
-          <li><strong>Дні без боїв / АФК (тиждень та загалом)</strong> — лічильники простоїв за тиждень і загалом (<code>0 дн.</code> — зелений, далі по наростаючій).</li>
-          <li><strong>У клані з та Останній бій</strong> — допомагають відрізнити новачків і швидко побачити неактивних гравців.</li>
+          <li><strong>Оновлення</strong> — раз на 3 години; таймер показує час до наступного оновлення.</li>
+          <li><strong>Бої / урон / перемоги за тиждень</strong> — приріст за поточний тиждень; ↓ означає падіння понад 30% відносно минулого тижня.</li>
+          <li><strong>Перемоги %, сер. урон, виживання %</strong> — показники складу у вкладці «Учасники».</li>
+          <li><strong>АФК (тиждень / загалом)</strong> — дні без боїв за поточний тиждень і загалом.</li>
+          <li><strong>У клані з / Останній бій</strong> — дати вступу та останньої активності.</li>
         </ul>
 
-        <h3>Рекорди та часті питання</h3>
+        <h3>Рекорди та запитання</h3>
         <ul class="help-list">
-          <li><strong>Результат минулого тижня</strong> — зафіксований знімок завершеного тижня для порівняння з поточним.</li>
-          <li><strong>Найкращий тиждень</strong> — командний рекорд клану за сумарним результатом та активністю.</li>
-          <li><strong>Чому цифри не змінилися одразу після бою?</strong> — зачекайте чергового оновлення або зробіть жорстке оновлення сторінки (<code>Ctrl+F5</code>).</li>
-          <li><strong>Баги або спірні підрахунки</strong> — пишіть у Discord клану (кнопка внизу праворуч) із нікнеймом гравця та скріншотом.</li>
+          <li><strong>Результат минулого тижня</strong> — підсумки завершеного тижня.</li>
+          <li><strong>Найкращий тиждень</strong> — командний рекорд клану.</li>
+          <li><strong>Затримка даних</strong> — зачекайте чергового оновлення або оновіть сторінку (Ctrl+F5).</li>
+          <li><strong>Помилки</strong> — звертайтесь у Discord клану.</li>
         </ul>
 
-        <p class="help-note">
-          Примітка: якщо змінюватимеш правила нарахування або пороги в <code>update_stats.py</code>, не забудь звірити цей список, щоб довідка не розходилася з кодом.
-        </p>
+        <p class="help-updated" id="help-updated-at">Останнє оновлення: —</p>
       </div>
     </section>
   </div>
@@ -704,7 +691,9 @@
         const res = await fetch('data.json?t=' + Date.now());
         state = await res.json();
         const period = state.current_week?.period || 'Поточний тиждень';
-        document.getElementById('meta-line').textContent = `Оновлено: ${state.updated_at || '—'} · Період: ${period}`;
+        const updated = state.updated_at || '—';
+        document.getElementById('meta-line').textContent = `Оновлено: ${updated} · Період: ${period}`;
+        document.getElementById('help-updated-at').textContent = `Останнє оновлення: ${updated}`;
         const hours = Number(state.update_interval_hours || 3);
         document.getElementById('update-cadence').textContent = `Таблиці оновлюються раз на ${hours} години`;
         const lastPeriod = state.last_week?.period;
@@ -717,7 +706,7 @@
         renderLeaders();
         updateCountdown();
       } catch (e) {
-        document.getElementById('meta-line').textContent = 'Не вдалося завантажити data.json';
+        document.getElementById('meta-line').textContent = 'Не вдалося завантажити дані';
       }
     }
 
@@ -910,4 +899,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
