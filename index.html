@@ -93,49 +93,63 @@
     .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
 
-    /* Суцільний фон топ-3 рядків + безперервний бліковий прохід без зсуву таблиці */
+    /* Суцільний фон топ-3 рядків + єдиний безшовний бліковий прохід по всьому рядку */
+    .rank-row-1,
+    .rank-row-2,
+    .rank-row-3 {
+      --shine-color: rgba(255, 236, 150, 0.22);
+      --shine-delay: 0s;
+      background-repeat: no-repeat;
+      background-size: 240% 100%;
+      background-attachment: fixed;
+      animation: rowSweepUnified 7s linear infinite;
+      animation-delay: var(--shine-delay);
+    }
+    .rank-row-1 {
+      --shine-color: rgba(255, 236, 150, 0.24);
+      --shine-delay: 0s;
+      background-color: rgba(255, 215, 0, 0.11);
+      background-image: linear-gradient(
+        100deg,
+        transparent 40%,
+        var(--shine-color) 50%,
+        transparent 60%
+      );
+    }
+    .rank-row-2 {
+      --shine-color: rgba(241, 245, 249, 0.2);
+      --shine-delay: 1.4s;
+      background-color: rgba(203, 213, 225, 0.1);
+      background-image: linear-gradient(
+        100deg,
+        transparent 40%,
+        var(--shine-color) 50%,
+        transparent 60%
+      );
+    }
+    .rank-row-3 {
+      --shine-color: rgba(251, 146, 60, 0.2);
+      --shine-delay: 2.8s;
+      background-color: rgba(217, 119, 6, 0.11);
+      background-image: linear-gradient(
+        100deg,
+        transparent 40%,
+        var(--shine-color) 50%,
+        transparent 60%
+      );
+    }
     .rank-row-1 td,
     .rank-row-2 td,
     .rank-row-3 td {
-      background-size: 400% 100%;
-      background-repeat: no-repeat;
-      animation: rowSweep 6.5s linear infinite;
+      background: transparent;
     }
-    .rank-row-1 td {
-      background-color: rgba(255, 215, 0, 0.11);
-      background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 236, 150, 0.22) 12%,
-        transparent 24%
-      );
-      border-bottom-color: rgba(255, 215, 0, 0.24);
-    }
-    .rank-row-2 td {
-      background-color: rgba(203, 213, 225, 0.1);
-      background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(241, 245, 249, 0.19) 12%,
-        transparent 24%
-      );
-      border-bottom-color: rgba(203, 213, 225, 0.22);
-      animation-delay: 1.2s;
-    }
-    .rank-row-3 td {
-      background-color: rgba(217, 119, 6, 0.11);
-      background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(251, 146, 60, 0.19) 12%,
-        transparent 24%
-      );
-      border-bottom-color: rgba(217, 119, 6, 0.24);
-      animation-delay: 2.4s;
-    }
-    @keyframes rowSweep {
-      0% { background-position: 100% 0; }
-      100% { background-position: 0% 0; }
+    .rank-row-1 td { border-bottom-color: rgba(255, 215, 0, 0.24); }
+    .rank-row-2 td { border-bottom-color: rgba(203, 213, 225, 0.22); }
+    .rank-row-3 td { border-bottom-color: rgba(217, 119, 6, 0.24); }
+
+    @keyframes rowSweepUnified {
+      0% { background-position: 160% 0; }
+      100% { background-position: -60% 0; }
     }
 
     .wr-0  { color: #991b1b; font-weight: 700; }
@@ -460,7 +474,7 @@
       const intervalHours = Number(state?.update_interval_hours || 3);
       const intervalSec = intervalHours * 3600;
       const nowSec = Math.floor(Date.now() / 1000);
-      const offsetSec = 1; // :01 кожної 3-ї години за розкладом
+      const offsetSec = 1;
       const cyclePos = ((nowSec - offsetSec) % intervalSec + intervalSec) % intervalSec;
       const rem = cyclePos === 0 ? 0 : intervalSec - cyclePos;
 
