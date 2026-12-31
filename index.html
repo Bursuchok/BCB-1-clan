@@ -17,7 +17,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 20px; }
     h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 1px; }
     .meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
@@ -57,14 +57,78 @@
     input:focus, select:focus { border-color: var(--accent); }
 
     .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
     th { background: var(--card-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; cursor: pointer; user-select: none; }
     th:hover { color: var(--text); }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.03); }
-    .pos { color: var(--green); font-weight: 700; }
+
+    .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pos { color: #4ade80; font-weight: 700; }
+    .worse-soft { color: #f87171; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
+
+    /* Топ-3 рядки у тижні з легким прозорим фоном і бліком */
+    .rank-row-1, .rank-row-2, .rank-row-3 {
+      position: relative;
+      overflow: hidden;
+    }
+    .rank-row-1 td {
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.14), rgba(255, 215, 0, 0.04));
+    }
+    .rank-row-2 td {
+      background: linear-gradient(90deg, rgba(203, 213, 225, 0.13), rgba(203, 213, 225, 0.03));
+    }
+    .rank-row-3 td {
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.14), rgba(217, 119, 6, 0.04));
+    }
+    .rank-row-1::after, .rank-row-2::after, .rank-row-3::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%) skewX(-20deg);
+      pointer-events: none;
+      animation: rowShine 6.5s ease-in-out infinite;
+    }
+    .rank-row-1::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 230, 128, 0.14), transparent);
+    }
+    .rank-row-2::after {
+      background: linear-gradient(90deg, transparent, rgba(241, 245, 249, 0.12), transparent);
+      animation-delay: 1.4s;
+    }
+    .rank-row-3::after {
+      background: linear-gradient(90deg, transparent, rgba(251, 146, 60, 0.12), transparent);
+      animation-delay: 2.8s;
+    }
+    @keyframes rowShine {
+      0%, 74% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(240%) skewX(-20deg); }
+    }
+
+    /* Градації перемог % */
+    .wr-0  { color: #991b1b; font-weight: 700; }
+    .wr-20 { color: #ef4444; font-weight: 700; }
+    .wr-40 { color: #facc15; font-weight: 700; }
+    .wr-50 { color: #4ade80; font-weight: 700; }
+    .wr-60 { color: #38bdf8; font-weight: 700; }
+    .wr-70 { color: #c084fc; font-weight: 700; }
+    .wr-80 { color: #ffd166; font-weight: 700; }
+
+    /* Градації АФК */
+    .afk-0 { color: #4ade80; font-weight: 700; }
+    .afk-1 { color: #facc15; font-weight: 700; }
+    .afk-2 { color: #ef4444; font-weight: 700; }
+    .afk-3 { color: #991b1b; font-weight: 700; }
+
+    /* Градації середнього урону */
+    .dmg-1 { color: #94a3b8; font-weight: 700; }
+    .dmg-2 { color: #e2e8f0; font-weight: 700; }
+    .dmg-3 { color: #4ade80; font-weight: 700; }
+    .dmg-4 { color: #38bdf8; font-weight: 700; }
+    .dmg-5 { color: #c084fc; font-weight: 700; }
+    .dmg-6 { color: #ffd166; font-weight: 700; }
 
     .role-badge {
       font-size: 0.75rem;
@@ -75,174 +139,44 @@
       margin-left: 6px;
       border: 1px solid #3d444d;
     }
-    .role-leader {
-      background: rgba(243, 156, 18, 0.18);
-      border-color: #f39c12;
-      color: #ffd37a;
-      font-weight: 700;
-    }
-    .role-deputy {
-      background: rgba(88, 166, 255, 0.18);
-      border-color: #58a6ff;
-      color: #b6dcff;
-      font-weight: 700;
-    }
-    .role-custom {
-      background: rgba(188, 140, 255, 0.18);
-      border-color: #bc8cff;
-      color: #ead8ff;
-      font-weight: 600;
-    }
+    .role-leader { background: rgba(243, 156, 18, 0.18); border-color: #f39c12; color: #ffd37a; font-weight: 700; }
+    .role-deputy { background: rgba(88, 166, 255, 0.18); border-color: #58a6ff; color: #b6dcff; font-weight: 700; }
+    .role-custom { background: rgba(188, 140, 255, 0.18); border-color: #bc8cff; color: #ead8ff; font-weight: 600; }
 
-    /* Легенда рівнів мотивації */
     .tier-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      align-items: center;
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; align-items: center;
     }
-    .tier-legend-title {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-right: 4px;
-      font-weight: 600;
-    }
-    .tier-pill {
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.14);
-      color: #e6edf3;
-      background: var(--card-2);
-    }
+    .tier-legend-title { font-size: 0.82rem; color: var(--muted); margin-right: 4px; font-weight: 600; }
+    .tier-pill { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); color: #e6edf3; background: var(--card-2); }
 
-    /* Картки нікнеймів з блиском на кожному рівні */
     .nick-chip {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 13px;
-      border-radius: 8px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      isolation: isolate;
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 13px; border-radius: 8px; font-weight: 700; border: 1px solid var(--border); isolation: isolate;
     }
     .nick-chip::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-140%) skewX(-22deg);
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, var(--shine-alpha, 0.14)) 50%,
-        transparent 100%
-      );
-      animation: chipShine var(--shine-speed, 5.5s) ease-in-out infinite;
-      pointer-events: none;
+      content: ""; position: absolute; inset: 0; transform: translateX(-140%) skewX(-22deg);
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,var(--shine-alpha, 0.14)) 50%, transparent 100%);
+      animation: chipShine var(--shine-speed, 5.5s) ease-in-out infinite; pointer-events: none;
     }
     @keyframes chipShine {
       0%, 72% { transform: translateX(-140%) skewX(-22deg); }
       100% { transform: translateX(240%) skewX(-22deg); }
     }
-
-    /* 0: Новачок (сірий з легким блиском) */
-    .tier-0 {
-      --shine-alpha: 0.12;
-      --shine-speed: 6.5s;
-      background: linear-gradient(135deg, #1b2028, #272d37);
-      border-color: #485260;
-      color: #cfd7e3;
-    }
-    /* 1–2: Іскра (світло-сірий / сталь) */
-    .tier-1 {
-      --shine-alpha: 0.18;
-      --shine-speed: 5.8s;
-      background: linear-gradient(135deg, #2d333d, #444c59);
-      border-color: #8b949e;
-      color: #f0f6fc;
-      box-shadow: 0 0 8px rgba(139, 148, 158, 0.22);
-    }
-    /* 3–5: Бронза */
-    .tier-2 {
-      --shine-alpha: 0.22;
-      --shine-speed: 5.2s;
-      background: linear-gradient(135deg, #3b281c, #69442c);
-      border-color: #c88a5b;
-      color: #ffe8d6;
-      box-shadow: 0 0 10px rgba(200, 138, 91, 0.28);
-    }
-    /* 6–9: Срібло */
-    .tier-3 {
-      --shine-alpha: 0.26;
-      --shine-speed: 4.8s;
-      background: linear-gradient(135deg, #384352, #64778f);
-      border-color: #c9d6e3;
-      color: #ffffff;
-      box-shadow: 0 0 11px rgba(201, 214, 227, 0.34);
-    }
-    /* 10–19: Сапфір (синій) */
-    .tier-4 {
-      --shine-alpha: 0.28;
-      --shine-speed: 4.4s;
-      background: linear-gradient(135deg, #16304d, #22548a);
-      border-color: #58a6ff;
-      color: #e3f2ff;
-      box-shadow: 0 0 12px rgba(88, 166, 255, 0.38);
-    }
-    /* 20–34: Смарагд */
-    .tier-5 {
-      --shine-alpha: 0.3;
-      --shine-speed: 4.1s;
-      background: linear-gradient(135deg, #123b2c, #1c6b4e);
-      border-color: #3fb950;
-      color: #e6fff0;
-      box-shadow: 0 0 13px rgba(63, 185, 80, 0.42);
-    }
-    /* 35–54: Аметист (фіолетовий) */
-    .tier-6 {
-      --shine-alpha: 0.32;
-      --shine-speed: 3.8s;
-      background: linear-gradient(135deg, #2d1b4d, #5b2d94);
-      border-color: #bc8cff;
-      color: #f6efff;
-      box-shadow: 0 0 14px rgba(188, 140, 255, 0.46);
-    }
-    /* 55–74: Золото */
-    .tier-7 {
-      --shine-alpha: 0.36;
-      --shine-speed: 3.5s;
-      background: linear-gradient(135deg, #4a3109, #9c6b11);
-      border-color: #ffd166;
-      color: #fff8e1;
-      box-shadow: 0 0 15px rgba(255, 209, 102, 0.5);
-    }
-    /* 75–99: Рубін / Полум'я */
-    .tier-8 {
-      --shine-alpha: 0.4;
-      --shine-speed: 3.2s;
-      background: linear-gradient(135deg, #59131c, #b51d38);
-      border-color: #ff6b81;
-      color: #fff0f3;
-      box-shadow: 0 0 16px rgba(255, 107, 129, 0.56);
-    }
-    /* 100+: Легендарний Бурсучок (нескінченний райдужно-золотий блиск) */
+    .tier-0 { --shine-alpha: 0.12; --shine-speed: 6.5s; background: linear-gradient(135deg, #1b2028, #272d37); border-color: #485260; color: #cfd7e3; }
+    .tier-1 { --shine-alpha: 0.18; --shine-speed: 5.8s; background: linear-gradient(135deg, #2d333d, #444c59); border-color: #8b949e; color: #f0f6fc; box-shadow: 0 0 8px rgba(139,148,158,0.22); }
+    .tier-2 { --shine-alpha: 0.22; --shine-speed: 5.2s; background: linear-gradient(135deg, #3b281c, #69442c); border-color: #c88a5b; color: #ffe8d6; box-shadow: 0 0 10px rgba(200,138,91,0.28); }
+    .tier-3 { --shine-alpha: 0.26; --shine-speed: 4.8s; background: linear-gradient(135deg, #384352, #64778f); border-color: #c9d6e3; color: #ffffff; box-shadow: 0 0 11px rgba(201,214,227,0.34); }
+    .tier-4 { --shine-alpha: 0.28; --shine-speed: 4.4s; background: linear-gradient(135deg, #16304d, #22548a); border-color: #58a6ff; color: #e3f2ff; box-shadow: 0 0 12px rgba(88,166,255,0.38); }
+    .tier-5 { --shine-alpha: 0.3;  --shine-speed: 4.1s; background: linear-gradient(135deg, #123b2c, #1c6b4e); border-color: #3fb950; color: #e6fff0; box-shadow: 0 0 13px rgba(63,185,80,0.42); }
+    .tier-6 { --shine-alpha: 0.32; --shine-speed: 3.8s; background: linear-gradient(135deg, #2d1b4d, #5b2d94); border-color: #bc8cff; color: #f6efff; box-shadow: 0 0 14px rgba(188,140,255,0.46); }
+    .tier-7 { --shine-alpha: 0.36; --shine-speed: 3.5s; background: linear-gradient(135deg, #4a3109, #9c6b11); border-color: #ffd166; color: #fff8e1; box-shadow: 0 0 15px rgba(255,209,102,0.5); }
+    .tier-8 { --shine-alpha: 0.4;  --shine-speed: 3.2s; background: linear-gradient(135deg, #59131c, #b51d38); border-color: #ff6b81; color: #fff0f3; box-shadow: 0 0 16px rgba(255,107,129,0.56); }
     .tier-9 {
-      --shine-alpha: 0.45;
-      --shine-speed: 2.6s;
+      --shine-alpha: 0.45; --shine-speed: 2.6s;
       background: linear-gradient(270deg, #ff5e00, #ffd700, #ff0080, #7928ca, #00dfd8);
-      background-size: 320% 320%;
-      border-color: #ffe66d;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      box-shadow: 0 0 18px rgba(255, 215, 0, 0.68);
+      background-size: 320% 320%; border-color: #ffe66d; color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85); box-shadow: 0 0 18px rgba(255,215,0,0.68);
       animation: epicGlow 5.5s ease infinite;
     }
     @keyframes epicGlow {
@@ -250,9 +184,8 @@
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-
     .title-count { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
-    .rank-label { font-size: 0.84rem; color: var(--muted); }
+    .rank-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -348,7 +281,6 @@
     <section class="tab-panel" id="tab-leaders">
       <div class="tier-legend">
         <span class="tier-legend-title">Шкала титулів:</span>
-        <span class="tier-pill">0 · Тінь</span>
         <span class="tier-pill">1–2 · Іскра</span>
         <span class="tier-pill">3–5 · Бронза</span>
         <span class="tier-pill">6–9 · Срібло</span>
@@ -361,7 +293,7 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="search-leaders" placeholder="Пошук у рейтингу лідерів...">
+        <input type="text" id="search-leaders" placeholder="Пошук у залі слави...">
       </div>
 
       <div class="table-wrap">
@@ -371,7 +303,7 @@
               <th>#</th>
               <th>Гравець</th>
               <th>Рівень</th>
-              <th>Титул Найактивнішого Бурсучка</th>
+              <th>Титулів</th>
               <th>У клані з</th>
             </tr>
           </thead>
@@ -403,6 +335,35 @@
       if (count >= 3)   return { cls: 'tier-2', label: 'Бронза' };
       if (count >= 1)   return { cls: 'tier-1', label: 'Іскра' };
       return { cls: 'tier-0', label: 'Тінь' };
+    }
+
+    function getWrClass(wr) {
+      const v = Number(wr || 0);
+      if (v >= 80) return 'wr-80';
+      if (v >= 70) return 'wr-70';
+      if (v >= 60) return 'wr-60';
+      if (v >= 50) return 'wr-50';
+      if (v >= 40) return 'wr-40';
+      if (v >= 20) return 'wr-20';
+      return 'wr-0';
+    }
+
+    function getAfkClass(days) {
+      const d = Number(days || 0);
+      if (d <= 0) return 'afk-0';
+      if (d === 1) return 'afk-1';
+      if (d === 2) return 'afk-2';
+      return 'afk-3';
+    }
+
+    function getDmgClass(dmg) {
+      const v = Number(dmg || 0);
+      if (v >= 2600) return 'dmg-6';
+      if (v >= 2200) return 'dmg-5';
+      if (v >= 1800) return 'dmg-4';
+      if (v >= 1400) return 'dmg-3';
+      if (v >= 1000) return 'dmg-2';
+      return 'dmg-1';
     }
 
     function renderRoleBadge(m) {
@@ -459,6 +420,8 @@
 
     function renderCurrentWeek() {
       const q = document.getElementById('search-weekly').value.toLowerCase();
+      const lastMap = new Map((state.last_week?.players || []).map(p => [String(p.account_id), p]));
+
       const rows = [...(state.current_week?.players || [])]
         .filter(p => p.nickname.toLowerCase().includes(q))
         .sort((a, b) => {
@@ -481,18 +444,30 @@
         tbody.innerHTML = '<tr><td colspan="8" class="empty">Немає даних для відображення</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map((p, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
-          <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
-          <td>${p.week_afk_days || 0} дн.</td>
-          <td>${p.total_afk_days || 0} дн.</td>
-          <td>${(p.battles || 0).toLocaleString('uk-UA')}</td>
-        </tr>
-      `).join('');
+
+      tbody.innerHTML = rows.map((p, i) => {
+        const prev = lastMap.get(String(p.account_id));
+        const droppedBattles = prev && prev.weekly_battles > 0 && (p.weekly_battles || 0) < prev.weekly_battles * 0.7;
+        const droppedDmg = prev && prev.weekly_dmg > 0 && (p.weekly_dmg || 0) < prev.weekly_dmg * 0.7;
+        const droppedWins = prev && prev.weekly_wins > 0 && (p.weekly_wins || 0) < prev.weekly_wins * 0.7;
+
+        const rowCls = i === 0 ? 'rank-row-1' : i === 1 ? 'rank-row-2' : i === 2 ? 'rank-row-3' : '';
+        const wAfk = p.week_afk_days || 0;
+        const tAfk = p.total_afk_days || 0;
+
+        return `
+          <tr class="${rowCls}">
+            <td class="num">${i + 1}</td>
+            <td><strong>${p.nickname}</strong>${renderRoleBadge(p)}</td>
+            <td class="num ${droppedBattles ? 'worse-soft' : (p.weekly_battles > 0 ? 'pos' : '')}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles || 0}${droppedBattles ? ' ↓' : ''}</td>
+            <td class="num ${droppedDmg ? 'worse-soft' : ''}">${(p.weekly_dmg || 0) >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
+            <td class="num ${droppedWins ? 'worse-soft' : ''}">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
+            <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
+            <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
+            <td class="num">${(p.battles || 0).toLocaleString('uk-UA')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderLastWeek() {
@@ -504,11 +479,11 @@
       }
       tbody.innerHTML = rows.map((p, i) => `
         <tr>
-          <td>${i + 1}</td>
+          <td class="num">${i + 1}</td>
           <td><strong>${p.nickname}</strong></td>
-          <td class="${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
-          <td>${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
+          <td class="num ${p.weekly_battles > 0 ? 'pos' : ''}">${p.weekly_battles > 0 ? '+' : ''}${p.weekly_battles}</td>
+          <td class="num">${p.weekly_dmg >= 0 ? '+' : ''}${(p.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
+          <td class="num">${p.weekly_wins >= 0 ? '+' : ''}${p.weekly_wins || 0}</td>
         </tr>
       `).join('');
     }
@@ -529,33 +504,55 @@
         tbody.innerHTML = '<tr><td colspan="10" class="empty">Учасників не знайдено</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map((m, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${m.nickname}</strong>${renderRoleBadge(m)}</td>
-          <td>${(m.battles || 0).toLocaleString('uk-UA')}</td>
-          <td>${(m.winrate || 0).toFixed(2)}%</td>
-          <td>${(m.avg_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td>${(m.survival_rate || 0).toFixed(1)}%</td>
-          <td>${m.week_afk_days || 0} дн.</td>
-          <td>${m.total_afk_days || 0} дн.</td>
-          <td>${fmtDate(m.joined_at)}</td>
-          <td>${fmtDate(m.last_battle_time)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = rows.map((m, i) => {
+        const wAfk = m.week_afk_days || 0;
+        const tAfk = m.total_afk_days || 0;
+        return `
+          <tr>
+            <td class="num">${i + 1}</td>
+            <td><strong>${m.nickname}</strong>${renderRoleBadge(m)}</td>
+            <td class="num">${(m.battles || 0).toLocaleString('uk-UA')}</td>
+            <td class="${getWrClass(m.winrate)}">${(m.winrate || 0).toFixed(2)}%</td>
+            <td class="${getDmgClass(m.avg_dmg)}">${(m.avg_dmg || 0).toLocaleString('uk-UA')}</td>
+            <td class="num">${(m.survival_rate || 0).toFixed(1)}%</td>
+            <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
+            <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
+            <td class="num">${fmtDate(m.joined_at)}</td>
+            <td class="num">${fmtDate(m.last_battle_time)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderLeaders() {
       const q = document.getElementById('search-leaders').value.toLowerCase();
       const leadersObj = state.leaders || {};
+      const membersById = new Map((state.members || []).map(m => [String(m.account_id), m]));
       const byId = new Map();
 
-      (state.members || []).forEach(m => {
-        const count = m.leader_wins ?? leadersObj[m.account_id]?.count ?? 0;
-        byId.set(String(m.account_id), {
-          nickname: m.nickname,
+      Object.entries(leadersObj).forEach(([aid, entry]) => {
+        const count = Number(entry?.count || 0);
+        if (count < 1) return;
+        const mem = membersById.get(String(aid));
+        byId.set(String(aid), {
+          nickname: entry?.nickname || mem?.nickname || aid,
           count,
-          joined_at: m.joined_at || 0
+          joined_at: mem?.joined_at || 0
+        });
+      });
+
+      (state.members || []).forEach(m => {
+        const aid = String(m.account_id);
+        const count = Number(m.leader_wins ?? byId.get(aid)?.count ?? 0);
+        if (count < 1) {
+          byId.delete(aid);
+          return;
+        }
+        const prev = byId.get(aid);
+        byId.set(aid, {
+          nickname: m.nickname || prev?.nickname || aid,
+          count,
+          joined_at: m.joined_at || prev?.joined_at || 0
         });
       });
 
@@ -565,18 +562,18 @@
 
       const tbody = document.getElementById('tbody-leaders');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає даних про лідерів</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Ще немає гравців з титулами (рахунок від 1)</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map((r, i) => {
         const tier = getTierMeta(r.count);
         return `
           <tr>
-            <td>${i + 1}</td>
+            <td class="num">${i + 1}</td>
             <td><span class="nick-chip ${tier.cls}">${r.nickname}</span></td>
             <td class="rank-label">${tier.label}</td>
             <td class="title-count">${r.count}</td>
-            <td>${fmtDate(r.joined_at)}</td>
+            <td class="num">${fmtDate(r.joined_at)}</td>
           </tr>
         `;
       }).join('');
