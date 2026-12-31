@@ -375,12 +375,9 @@
             <tr>
               <th>Період</th>
               <th>Командний результат</th>
-              <th>Боїв за тиждень</th>
-              <th>Приріст урону</th>
-              <th>Перемог за тиждень</th>
+              <th>Найкращий гравець</th>
               <th>Гравців</th>
-              <th>АФК (тиждень)</th>
-              <th>Всього боїв</th>
+              <th>Зіграні бої (команда)</th>
             </tr>
           </thead>
           <tbody id="tbody-best"></tbody>
@@ -760,25 +757,46 @@
     }
 
     function renderBestWeek() {
-      const best = state.best_week;
       const tbody = document.getElementById('tbody-best');
-      if (!best || (!best.total_score && !best.weekly_battles)) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty">Рекорд ще не зафіксовано</td></tr>';
+      const curPlayers = (state.current_week?.players || []).filter(p => Number(p.weekly_battles || 0) > 0);
+      const curTop = [...curPlayers].sort((a, b) => (b.weekly_battles || 0) - (a.weekly_battles || 0))[0];
+      const liveRecord = curPlayers.length ? {
+        period: state.current_week?.period || '—',
+        total_score: curPlayers.reduce(
+          (sum, p) => sum + Number(p.weekly_battles || 0) + Number(p.weekly_dmg || 0) + Number(p.weekly_wins || 0),
+          0
+        ),
+        players_count: curPlayers.length,
+        team_battles: curPlayers.reduce((sum, p) => sum + Number(p.weekly_battles || 0), 0),
+        best_player: curTop?.nickname || '—'
+      } : null;
+
+      const best = state.best_week;
+      const savedScore = best
+        ? (best.total_score ?? (Number(best.weekly_battles || 0) + Number(best.weekly_dmg || 0) + Number(best.weekly_wins || 0)))
+        : 0;
+
+      const useLive = liveRecord && (!best || liveRecord.total_score > savedScore);
+      const rec = useLive ? liveRecord : (best ? {
+        period: best.period || '—',
+        total_score: savedScore,
+        players_count: best.players_count ?? 0,
+        team_battles: Number(best.weekly_battles || 0),
+        best_player: best.best_player || best.nickname || '—'
+      } : null);
+
+      if (!rec || (!rec.total_score && !rec.team_battles)) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Рекорд ще не зафіксовано</td></tr>';
         return;
       }
-      const computedScore = best.total_score ?? ((best.weekly_battles || 0) + (best.weekly_dmg || 0) + (best.weekly_wins || 0));
-      const wAfk = best.week_afk_days || 0;
-      const playersCount = best.players_count || (state.current_week?.players?.length || 0);
+
       tbody.innerHTML = `
         <tr class="rank-row-1">
-          <td class="num">${best.period || '—'}</td>
-          <td class="num pos">${Number(computedScore).toLocaleString('uk-UA')}</td>
-          <td class="num pos">+${(best.weekly_battles || 0).toLocaleString('uk-UA')}</td>
-          <td class="num">${(best.weekly_dmg || 0) >= 0 ? '+' : ''}${(best.weekly_dmg || 0).toLocaleString('uk-UA')}</td>
-          <td class="num">+${(best.weekly_wins || 0).toLocaleString('uk-UA')}</td>
-          <td class="num">${playersCount}</td>
-          <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
-          <td class="num">${(best.battles || 0).toLocaleString('uk-UA')}</td>
+          <td class="num">${rec.period}</td>
+          <td class="num pos">${Number(rec.total_score).toLocaleString('uk-UA')}</td>
+          <td><strong>${rec.best_player}</strong></td>
+          <td class="num">${Number(rec.players_count).toLocaleString('uk-UA')}</td>
+          <td class="num pos">${Number(rec.team_battles).toLocaleString('uk-UA')}</td>
         </tr>
       `;
     }
