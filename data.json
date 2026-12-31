@@ -119,6 +119,14 @@
       }
     ]
   },
+  "best_week": {
+    "period": "21.12 – 28.12.2026",
+    "account_id": "900001",
+    "nickname": "Ghost_Epic100",
+    "weekly_battles": 290,
+    "weekly_dmg": 580000,
+    "weekly_wins": 171
+  },
   "leaders": {
     "900001": { "nickname": "Ghost_Epic100", "count": 105 },
     "900002": { "nickname": "Ghost_Ruby", "count": 58 },
