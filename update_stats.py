@@ -4,8 +4,9 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 APP_ID = os.environ.get("WG_APP_ID", "")
+REALM = (os.environ.get("WG_API_REALM") or "eu").strip().lower()
 CLAN_TAG = "BCB-1"
-API_BASE = "https://api.wotblitz.eu/wotb"
+API_BASE = f"https://api.wotblitz.{REALM}/wotb"
 KYIV_TZ = timezone(timedelta(hours=2))
 
 
