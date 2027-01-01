@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Клан [BCB-1] — Активність і склад</title>
-  <link rel="stylesheet" href="winter.css?v=1">
+  <link rel="stylesheet" href="winter.css?v=2">
   <style>
     :root {
       --bg: #0f1216;
@@ -20,6 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body { max-width: 100%; overflow-x: clip; }
     body {
+      position: relative;
       background: var(--bg);
       color: var(--text);
       padding: 20px 20px calc(96px + env(safe-area-inset-bottom));
@@ -29,6 +30,42 @@
     header { text-align: center; margin-bottom: 20px; }
     h1 { font-size: clamp(1.35rem, 4.5vw, 1.85rem); color: var(--accent); letter-spacing: 1px; }
     .meta { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+    /* Кнопка оновлення сторінки — прикріплена до тла справа зверху, скролиться разом із гірляндами */
+    .page-refresh-btn {
+      position: absolute;
+      top: 14px;
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 56;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 156, 18, 0.45);
+      background: rgba(20, 24, 30, 0.86);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+    .page-refresh-btn:hover,
+    .page-refresh-btn:focus-visible {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(26, 31, 38, 0.96);
+      outline: none;
+    }
+    .page-refresh-btn.spinning .refresh-ico {
+      transform: rotate(360deg);
+    }
+    .refresh-ico {
+      display: inline-block;
+      transition: transform 0.45s ease;
+    }
 
     .status-bar {
       margin-top: 10px;
@@ -95,12 +132,39 @@
     }
     table { width: 100%; border-collapse: collapse; min-width: 820px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { background: var(--card-2); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; cursor: pointer; user-select: none; white-space: nowrap; }
+    th {
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
     th:hover { color: var(--text); }
+    th.sort-active {
+      color: var(--accent);
+      background: rgba(243, 156, 18, 0.14);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .sort-arrow {
+      margin-left: 4px;
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
     tr:last-child td { border-bottom: none; }
     tbody tr:hover td { filter: brightness(1.08); }
 
     .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .battle-delta-sup {
+      color: #4ade80;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 2px;
+      letter-spacing: -0.02em;
+    }
     .pos { color: #4ade80; font-weight: 700; }
     .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
@@ -133,7 +197,7 @@
     .stat-4 { background: rgba(74, 222, 128, 0.18); border-color: #4ade80; color: #dcfce7; }
     .stat-5 { background: rgba(250, 204, 21, 0.16); border-color: #facc15; color: #fef9c3; }
 
-    /* Довідка */
+    /* Довідка та Оновлення */
     .help-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -160,6 +224,17 @@
       margin-top: 16px;
       color: var(--muted);
       font-size: 0.86rem;
+    }
+    .changelog-date {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffe8a3;
+      background: rgba(243, 156, 18, 0.16);
+      border: 1px solid rgba(243, 156, 18, 0.45);
     }
 
     /* Суцільний фон топ-3 рядків + єдиний безшовний бліковий прохід по всьому рядку */
@@ -263,9 +338,7 @@
       font-weight: 600;
       box-shadow: 0 0 8px rgba(148, 163, 184, 0.08);
     }
-    .role-badge:hover {
-      transform: translateY(-1px);
-    }
+    .role-badge:hover { transform: translateY(-1px); }
 
     .tier-legend {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
@@ -334,6 +407,7 @@
 
     @media (max-width: 768px) {
       body { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); }
+      .page-refresh-btn { top: 10px; right: 10px; padding: 6px 10px; font-size: 0.78rem; }
       .status-bar { border-radius: 14px; padding: 8px 12px; font-size: 0.8rem; gap: 6px; }
       .tabs { gap: 8px; }
       .tab-btn { flex: 1 1 auto; text-align: center; padding: 9px 12px; font-size: 0.88rem; }
@@ -348,6 +422,7 @@
     }
 
     @media (max-width: 480px) {
+      .page-refresh-btn .refresh-label { display: none; }
       .discord-fab .fab-label { display: none; }
       .discord-fab { width: 48px; padding: 0; justify-content: center; }
       .tier-legend { padding: 10px 12px; gap: 6px; }
@@ -369,6 +444,10 @@
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
   </div>
+  <button type="button" class="page-refresh-btn" id="page-refresh-btn" title="Оновити сторінку" aria-label="Оновити сторінку">
+    <span class="refresh-ico" aria-hidden="true">↻</span>
+    <span class="refresh-label">Оновити</span>
+  </button>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="container">
@@ -376,7 +455,7 @@
       <h1>Клан [BCB-1]</h1>
       <div class="meta" id="meta-line">Завантаження даних...</div>
       <div class="status-bar">
-        <span id="update-cadence">Таблиці оновлюються раз на 3 години</span>
+        <span id="update-cadence">Таблиці оновлюються щогодини</span>
         <span>·</span>
         <span>Наступне оновлення через: <strong id="countdown-timer">--:--:--</strong></span>
       </div>
@@ -386,6 +465,7 @@
       <button type="button" class="tab-btn active" data-tab="weekly" role="tab" aria-selected="true">Результати тижня</button>
       <button type="button" class="tab-btn" data-tab="members" role="tab" aria-selected="false">Учасники</button>
       <button type="button" class="tab-btn" data-tab="leaders" role="tab" aria-selected="false">Leaders</button>
+      <button type="button" class="tab-btn" data-tab="changelog" role="tab" aria-selected="false">Оновлення</button>
       <button type="button" class="tab-btn" data-tab="help" role="tab" aria-selected="false">Довідка</button>
     </div>
 
@@ -409,7 +489,7 @@
             <tr>
               <th>#</th>
               <th data-sort-w="nickname">Нікнейм</th>
-              <th data-sort-w="weekly_battles">Боїв за тиждень ▾</th>
+              <th data-sort-w="weekly_battles">Боїв за тиждень</th>
               <th data-sort-w="weekly_dmg">Приріст урону</th>
               <th data-sort-w="weekly_wins">Перемог за тиждень</th>
               <th data-sort-w="week_afk_days">Днів без боїв (тиждень)</th>
@@ -538,6 +618,21 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="tab-changelog">
+      <div class="help-card">
+        <h2>Оновлення сайту [BCB-1]</h2>
+        <span class="changelog-date">01.01.2027</span>
+        <ul class="help-list">
+          <li><strong>Інтервал оновлення:</strong> перехід на щогодинне оновлення даних із ключовою фіксацією у понеділок о 00:00 за Києвом.</li>
+          <li><strong>Швидке оновлення сторінки:</strong> додано кнопку оновлення у правому верхньому куті, закріплену до тла сторінки.</li>
+          <li><strong>Приріст боїв після перевірки:</strong> біля загальної кількості боїв з’являється зелений надрядковий приріст (якщо з останньої перевірки були бої).</li>
+          <li><strong>Сортування у вкладці «Учасники»:</strong> активний параметр підсвічується та показує стрілку напрямку (▲ / ▼).</li>
+          <li><strong>Discord-звіти:</strong> оновлено оформлення повідомлень із заохоченням і корисними підказками.</li>
+          <li><strong>Довідка:</strong> актуалізовано пояснення нових механік і дату оновлення.</li>
+        </ul>
+      </div>
+    </section>
+
     <section class="tab-panel" id="tab-help">
       <div class="help-card">
         <h2>Довідка клану [BCB-1]</h2>
@@ -553,7 +648,9 @@
 
         <h3>Таблиці та показники</h3>
         <ul class="help-list">
-          <li><strong>Оновлення</strong> — раз на 3 години; таймер показує час до наступного оновлення.</li>
+          <li><strong>Оновлення</strong> — щогодини (24 рази на добу); ключова фіксація відбувається о 00:00 понеділка за Києвом.</li>
+          <li><strong>Приріст біля загальних боїв</strong> — зелений індикатор у вигляді степені (<code>+N</code>) показує нові бої після останньої перевірки; якщо активності не було, він прихований.</li>
+          <li><strong>Сортування</strong> — натисніть на заголовок стовпця, щоб змінити напрямок (▲/▼); активний параметр підсвічується.</li>
           <li><strong>Бої / урон / перемоги за тиждень</strong> — приріст за поточний тиждень; ↓ означає падіння понад 30% відносно минулого тижня.</li>
           <li><strong>Перемоги %, сер. урон, виживання %</strong> — показники складу у вкладці «Учасники».</li>
           <li><strong>АФК (тиждень / загалом)</strong> — дні без боїв за поточний тиждень і загалом.</li>
@@ -564,11 +661,11 @@
         <ul class="help-list">
           <li><strong>Результат минулого тижня</strong> — підсумки завершеного тижня.</li>
           <li><strong>Найкращий тиждень</strong> — командний рекорд клану.</li>
-          <li><strong>Затримка даних</strong> — зачекайте чергового оновлення або оновіть сторінку (Ctrl+F5).</li>
+          <li><strong>Затримка даних</strong> — зачекайте чергового оновлення або натисніть кнопку «Оновити» / Ctrl+F5.</li>
           <li><strong>Помилки</strong> — звертайтесь у Discord клану.</li>
         </ul>
 
-        <p class="help-updated" id="help-updated-at">Останнє оновлення: —</p>
+        <p class="help-updated" id="help-updated-at">Останнє оновлення: 2027-01-01</p>
       </div>
     </section>
   </div>
@@ -678,6 +775,15 @@
       return d.toISOString().slice(0, 10);
     }
 
+    function formatBattlesWithDelta(battles, delta) {
+      const base = Number(battles || 0).toLocaleString('uk-UA');
+      const d = Number(delta || 0);
+      if (d > 0) {
+        return `${base}<sup class="battle-delta-sup" title="Приріст за останню перевірку">+${d.toLocaleString('uk-UA')}</sup>`;
+      }
+      return base;
+    }
+
     function getTierMeta(count) {
       if (count >= 100) return { cls: 'tier-9', label: 'Легенда' };
       if (count >= 75)  return { cls: 'tier-8', label: 'Рубін' };
@@ -742,6 +848,22 @@
       return `<span class="role-badge ${info.cls}"><span aria-hidden="true">${info.icon}</span>${info.label}</span>`;
     }
 
+    function updateSortHeaders(selector, attrName, sortState) {
+      document.querySelectorAll(selector).forEach(th => {
+        const key = th.getAttribute(attrName);
+        const baseText = th.dataset.baseLabel || th.textContent.replace(/[▲▼▾▴]\s*$/g, '').trim();
+        th.dataset.baseLabel = baseText;
+        if (key === sortState.key) {
+          th.classList.add('sort-active');
+          const arrow = sortState.asc ? '▲' : '▼';
+          th.innerHTML = `${baseText} <span class="sort-arrow">${arrow}</span>`;
+        } else {
+          th.classList.remove('sort-active');
+          th.textContent = baseText;
+        }
+      });
+    }
+
     function renderFullWeekRow(p, i, lastMap, isCurrent) {
       const prev = isCurrent ? lastMap.get(String(p.account_id)) : null;
       const droppedBattles = prev && prev.weekly_battles > 0 && (p.weekly_battles || 0) < prev.weekly_battles * 0.7;
@@ -750,6 +872,7 @@
       const rowCls = i === 0 ? 'rank-row-1' : i === 1 ? 'rank-row-2' : i === 2 ? 'rank-row-3' : '';
       const wAfk = p.week_afk_days || 0;
       const tAfk = p.total_afk_days || 0;
+      const delta = isCurrent ? (p.check_delta_battles || 0) : 0;
 
       return `
         <tr class="${rowCls}">
@@ -760,16 +883,16 @@
           <td class="num">${(p.weekly_wins || 0) >= 0 ? '+' : ''}${p.weekly_wins || 0}${droppedWins ? '<span class="drop-arrow">↓</span>' : ''}</td>
           <td class="${getAfkClass(wAfk)}">${wAfk} дн.</td>
           <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
-          <td class="num">${(p.battles || 0).toLocaleString('uk-UA')}</td>
+          <td class="num">${formatBattlesWithDelta(p.battles, delta)}</td>
         </tr>
       `;
     }
 
     function updateCountdown() {
-      const intervalHours = Number(state?.update_interval_hours || 3);
+      const intervalHours = Number(state?.update_interval_hours || 1);
       const intervalSec = intervalHours * 3600;
       const nowSec = Math.floor(Date.now() / 1000);
-      const offsetSec = 1;
+      const offsetSec = 61;
       const cyclePos = ((nowSec - offsetSec) % intervalSec + intervalSec) % intervalSec;
       const rem = cyclePos === 0 ? 0 : intervalSec - cyclePos;
       const h = String(Math.floor(rem / 3600)).padStart(2, '0');
@@ -791,6 +914,14 @@
       });
     });
 
+    document.getElementById('page-refresh-btn').addEventListener('click', () => {
+      const btn = document.getElementById('page-refresh-btn');
+      btn.classList.add('spinning');
+      const url = new URL(window.location.href);
+      url.searchParams.set('r', Date.now().toString());
+      window.location.replace(url.toString());
+    });
+
     async function loadData() {
       try {
         const res = await fetch('data.json?t=' + Date.now());
@@ -799,8 +930,9 @@
         const updated = state.updated_at || '—';
         document.getElementById('meta-line').textContent = `Оновлено: ${updated} · Період: ${period}`;
         document.getElementById('help-updated-at').textContent = `Останнє оновлення: ${updated}`;
-        const hours = Number(state.update_interval_hours || 3);
-        document.getElementById('update-cadence').textContent = `Таблиці оновлюються раз на ${hours} години`;
+        const hours = Number(state.update_interval_hours || 1);
+        document.getElementById('update-cadence').textContent =
+          hours === 1 ? 'Таблиці оновлюються щогодини' : `Таблиці оновлюються раз на ${hours} год.`;
         const lastPeriod = state.last_week?.period;
         if (lastPeriod) document.getElementById('last-week-title').textContent = `Результат минулого тижня (${lastPeriod})`;
         populateRoles();
@@ -823,6 +955,7 @@
     }
 
     function renderCurrentWeek() {
+      updateSortHeaders('th[data-sort-w]', 'data-sort-w', wSort);
       const q = document.getElementById('search-weekly').value.toLowerCase();
       const lastMap = new Map((state.last_week?.players || []).map(p => [String(p.account_id), p]));
       const rows = [...(state.current_week?.players || [])]
@@ -911,6 +1044,7 @@
     }
 
     function renderMembers() {
+      updateSortHeaders('th[data-sort-m]', 'data-sort-m', mSort);
       const q = document.getElementById('search-members').value.toLowerCase();
       const role = document.getElementById('role-filter').value;
       const rows = [...(state.members || [])]
@@ -932,7 +1066,7 @@
           <tr>
             <td class="num">${i + 1}</td>
             <td><strong>${m.nickname}</strong>${renderRoleBadge(m)}</td>
-            <td class="num">${(m.battles || 0).toLocaleString('uk-UA')}</td>
+            <td class="num">${formatBattlesWithDelta(m.battles, m.check_delta_battles || 0)}</td>
             <td class="${getWrClass(m.winrate)}">${(m.winrate || 0).toFixed(2)}%</td>
             <td class="${getDmgClass(m.avg_dmg)}">${(m.avg_dmg || 0).toLocaleString('uk-UA')}</td>
             <td class="num">${(m.survival_rate || 0).toFixed(1)}%</td>
