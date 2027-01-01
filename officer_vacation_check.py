@@ -17,6 +17,7 @@ except Exception:
 DISCORD_API = "https://discord.com/api/v10"
 STATE_PATH = "vacation_state.json"
 BOARD_JSON_PATH = "vacation_board.json"
+DEFAULT_DASHBOARD_URL = "https://bcb-1-clan.github.io/"
 
 MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено автоматично."
 DUPLICATE_DELETE_DELAY_SECONDS = 60
@@ -383,6 +384,7 @@ def main():
     vac_channel_id = os.environ.get("VACATION_CHANNEL_ID", "").strip()
     board_channel_id = os.environ.get("VACATION_BOARD_CHANNEL_ID", "").strip()
     webhook_url = os.environ.get("OFFICER_VACATION_WEBHOOK_URL", "").strip()
+    dashboard_url = (os.environ.get("CLAN_DASHBOARD_URL") or DEFAULT_DASHBOARD_URL).strip()
 
     if not bot_token or not vac_channel_id or not webhook_url:
         print("Не задано DISCORD_BOT_TOKEN / VACATION_CHANNEL_ID / OFFICER_VACATION_WEBHOOK_URL.")
@@ -475,8 +477,8 @@ def main():
                 dup_text = (
                     f"ℹ️ У гравця **{actual_nick}** уже є активна відпустка "
                     f"(залишилось `{rem_days}` дн.). Нову заявку не накладено — термін виходу можна "
-                    f"переглянути на сайті у вкладці **🏖️ У відпустці**. "
-                    f"Повторну заявку та це повідомлення буде видалено за 1 хвилину."
+                    f"переглянути на сайті у вкладці **🏖️ У відпустці**: <{dashboard_url}>.\n"
+                    f"*Повторну заявку та це повідомлення буде видалено за 1 хвилину.*"
                 )
                 reply_id = send_reply(vac_channel_id, msg_id, bot_token, dup_text)
                 if reply_id:
