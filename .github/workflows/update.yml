@@ -110,7 +110,8 @@ jobs:
 
           winner_nick = winner.get("nickname") or (sorted_players[0].get("nickname") if sorted_players else "—")
           winner_battles = winner.get("weekly_battles", sorted_players[0].get("weekly_battles", 0) if sorted_players else 0)
-          is_record = bool(best.get("period") == period and best.get("nickname") == winner_nick)
+          best_holder = best.get("best_player") or best.get("nickname")
+          is_record = bool(best.get("period") == period and best_holder == winner_nick)
 
           description = (
               f"🏆 **Титул найкращого тижня:** **{winner_nick}** (`+{winner_battles}` боїв)"
