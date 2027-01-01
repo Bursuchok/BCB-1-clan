@@ -1,0 +1,175 @@
+name: Full System Sync (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      send_discord_test:
+        description: "Також відправити тестовий тижневий підсумок у Discord?"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: bcb1-full-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  step-1-stats:
+    name: 1. Збір статистики клану
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Update clan stats
+        env:
+          WG_APP_ID: ${{ secrets.WG_APP_ID }}
+          WG_API_REALM: ${{ secrets.WG_API_REALM }}
+        run: python update_stats.py
+
+      - name: Commit and push data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "Змін у data.json немає."
+            exit 0
+          fi
+          git commit -m "Update clan stats (full manual sync)"
+          for attempt in 1 2 3; do
+            if git push; then
+              break
+            fi
+            echo "Повторна спроба push data.json ($attempt/3)..."
+            git pull --rebase --autostash origin main
+          done
+
+  step-2-vacations:
+    name: 2. Перевірка відпусток та кік-кандидатів
+    needs: step-1-stats
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest repository state
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vacation checker
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          VACATION_CHANNEL_ID: ${{ secrets.VACATION_CHANNEL_ID }}
+          VACATION_BOARD_CHANNEL_ID: ${{ secrets.VACATION_BOARD_CHANNEL_ID }}
+          OFFICER_VACATION_WEBHOOK_URL: ${{ secrets.OFFICER_VACATION_WEBHOOK_URL }}
+        run: python officer_vacation_check.py
+
+      - name: Commit and push vacation state & board
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add vacation_state.json vacation_board.json
+          if git diff --cached --quiet; then
+            echo "Змін у відпустках немає."
+            exit 0
+          fi
+          git commit -m "Update vacation state and board (full manual sync)"
+          for attempt in 1 2 3; do
+            if git push; then
+              break
+            fi
+            echo "Повторна спроба push vacations ($attempt/3)..."
+            git pull --rebase --autostash origin main
+          done
+
+  step-3-discord-test:
+    name: 3. Тестовий звіт у Discord (опціонально)
+    needs: step-2-vacations
+    if: inputs.send_discord_test == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest repository state
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Send weekly summary to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python - <<'EOF'
+          import json, os, urllib.request
+
+          webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not webhook_url:
+              raise SystemExit("DISCORD_WEBHOOK_URL не задано.")
+
+          with open("data.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          lw = data.get("last_week") or {}
+          cw = data.get("current_week") or {}
+          source_week = cw if cw.get("players") else lw
+          players = source_week.get("players") or []
+
+          if not players:
+              print("Немає даних для відправки в Discord.")
+              raise SystemExit(0)
+
+          sorted_players = sorted(players, key=lambda x: x.get("weekly_battles", 0), reverse=True)
+          winner = sorted_players[0]
+
+          lines = [
+              f"{idx}. **{p.get('nickname', '—')}** — {p.get('weekly_battles', 0)} боїв "
+              f"(урон: {p.get('weekly_dmg', 0):,}, перемоги: {p.get('weekly_wins', 0)})"
+              for idx, p in enumerate(sorted_players[:10], start=1)
+          ]
+
+          embed = {
+              "title": f"🏆 Тестовий підсумок тижня [BCB-1] ({source_week.get('period', '—')})",
+              "description": "\n".join(lines)[:4000],
+              "color": 0xF59E0B,
+              "fields": [
+                  {
+                      "name": "🥇 Лідер тижня",
+                      "value": f"**{winner.get('nickname', '—')}** — {winner.get('weekly_battles', 0)} боїв",
+                      "inline": False,
+                  }
+              ],
+              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
+          }
+
+          req = urllib.request.Request(
+              webhook_url,
+              data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "BCB1-Weekly-Test/1.0",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              resp.read()
+          print("Тестове повідомлення відправлено.")
+          EOF
