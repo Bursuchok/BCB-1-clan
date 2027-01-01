@@ -1,12 +1,21 @@
+import hashlib
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 KYIV_TZ = timezone(timedelta(hours=2))
 DISCORD_API = "https://discord.com/api/v10"
+STATE_PATH = "vacation_state.json"
+
+MSG_INVALID_NICK = "Нік гравця написаний невірно або гравець не є учасником BCB-1"
+MSG_APPROVED = "Вашу заявку схвалено, гарного відпочинку!"
+MSG_MISSING_DAYS = (
+    "Вкажіть, будь ласка, кількість днів відпустки (наприклад: `32` або `32 дні`)."
+)
 
 
 def discord_request(method: str, path: str, bot_token: str, payload: dict | None = None):
@@ -14,221 +23,318 @@ def discord_request(method: str, path: str, bot_token: str, payload: dict | None
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-OfficerBot/1.0",
+        "User-Agent": "BCB1-Duty-Badger/2.0",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        raw = resp.read().decode("utf-8")
-        return json.loads(raw) if raw else {}
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            raw = resp.read().decode("utf-8")
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Discord API {method} {path} -> {e.code}: {body}") from e
 
 
 def norm_nick(value: str) -> str:
     s = (value or "").strip().lower()
-    # Прибираємо типові теги на кшталт [BCB-1] або дужки, якщо раптом хтось дописав
     s = re.sub(r"\[[^\]]+\]", "", s)
+    s = re.sub(r"\([^)]*\)", "", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
 
-def extract_claimed_nick(text: str) -> str:
-    cleaned = (text or "").strip()
-    if not cleaned:
-        return ""
-    # Якщо є формат "Нік: X" або "Ігровий нік - X"
-    m = re.search(r"(?:ігровий\s*)?н[іi]к(?:\s*в\s*гр[іi])?\s*[:\-–—]\s*([^\n\r,;]+)", cleaned, re.I)
-    if m:
-        return m.group(1).strip()
-    # Інакше беремо перший рядок / токен, схожий на нікнейм
-    first_line = cleaned.splitlines()[0].strip()
-    m_tok = re.search(r"[A-Za-z0-9_.-]{2,32}", first_line)
-    return m_tok.group(0).strip() if m_tok else ""
+def parse_application(text: str) -> tuple[str, int | None, str]:
+    nick = ""
+    days: int | None = None
+    reason = ""
+
+    for raw_line in (text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        m_nick = re.match(r"^(?:н[іи]к(?:\s*нейм)?|nick)\s*:\s*(.+)$", line, re.I)
+        if m_nick:
+            nick = m_nick.group(1).strip().strip("`*_")
+            continue
+
+        m_days = re.match(
+            r"^(?:терм[іи]н\s+в[іи]дпустки(?:\s*\([^)]*\))?|дн[іи]в|к[іи]льк[іи]сть\s+дн[іи]в|дата\s+повернення(?:\s+у\s+гру)?(?:\s*\([^)]*\))?)\s*:\s*(.+)$",
+            line,
+            re.I,
+        )
+        if m_days:
+            val = m_days.group(1).strip()
+            m_num = re.search(r"\b(\d{1,3})\b", val)
+            if m_num:
+                parsed = int(m_num.group(1))
+                if 1 <= parsed <= 365:
+                    days = parsed
+            continue
+
+        m_reason = re.match(r"^(?:причина(?:\s*\([^)]*\))?|reason)\s*:\s*(.+)$", line, re.I)
+        if m_reason:
+            reason = m_reason.group(1).strip().strip("`*_")
+            continue
+
+    return nick, days, reason
 
 
-def get_guild_member_nick(guild_id: str, user_id: str, author: dict, bot_token: str, cache: dict) -> str:
-    if user_id in cache:
-        return cache[user_id]
-
-    server_nick = ""
-    if guild_id:
-        try:
-            member = discord_request("GET", f"/guilds/{guild_id}/members/{user_id}", bot_token)
-            server_nick = (member.get("nick") or "").strip()
-        except urllib.error.HTTPError:
-            server_nick = ""
-
-    fallback = (author.get("global_name") or author.get("username") or "").strip()
-    final_nick = server_nick or fallback
-    cache[user_id] = final_nick
-    return final_nick
-
-
-def send_mismatch_reply(channel_id: str, message_id: str, server_nick: str, claimed_nick: str, bot_token: str):
-    content = (
-        f"⚠️ Розбіжність у заявці на відпустку: серверний нік **`{server_nick}`**, "
-        f"а в повідомленні вказано **`{claimed_nick or '—'}`**. "
-        f"Відпустку не зараховано — виправте нік у повідомленні або зверніться до керівництва."
-    )
+def send_reply(channel_id: str, message_id: str, bot_token: str, text: str):
     payload = {
-        "content": content,
-        "message_reference": {"message_id": str(message_id), "fail_if_not_exists": False},
-        "allowed_mentions": {"replied_user": True},
+        "content": text,
+        "message_reference": {
+            "message_id": str(message_id),
+            "channel_id": str(channel_id),
+            "fail_if_not_exists": False,
+        },
+        "allowed_mentions": {"parse": []},
     }
     discord_request("POST", f"/channels/{channel_id}/messages", bot_token, payload)
 
 
-def collect_vacations(channel_id: str, guild_id: str, bot_token: str, state_path: str = "vacation_bot_state.json", days_back: int = 45):
-    messages = discord_request("GET", f"/channels/{channel_id}/messages?limit=100", bot_token)
-    if not isinstance(messages, list):
-        messages = []
+def fetch_messages(channel_id: str, bot_token: str, limit_pages: int = 3) -> list[dict]:
+    all_msgs: list[dict] = []
+    before_id: str | None = None
+    for _ in range(limit_pages):
+        query = f"/channels/{channel_id}/messages?limit=100"
+        if before_id:
+            query += f"&before={before_id}"
+        batch = discord_request("GET", query, bot_token) or []
+        if not batch:
+            break
+        all_msgs.extend(batch)
+        before_id = batch[-1]["id"]
+        if len(batch) < 100:
+            break
+    return all_msgs
 
-    bot_state = {"warned_ids": []}
-    if os.path.exists(state_path):
-        try:
-            with open(state_path, encoding="utf-8") as f:
-                bot_state = json.load(f)
-        except Exception:
-            bot_state = {"warned_ids": []}
 
-    warned_ids = set(str(x) for x in bot_state.get("warned_ids", []))
-    now = datetime.now(KYIV_TZ)
-    cutoff = now - timedelta(days=days_back)
+def load_state(path: str) -> dict:
+    if not os.path.exists(path):
+        return {"vacations": {}, "replied_messages": {}}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("vacations", {})
+                data.setdefault("replied_messages", {})
+                return data
+    except Exception:
+        pass
+    return {"vacations": {}, "replied_messages": {}}
 
-    nick_cache = {}
-    verified_nicks = set()
-    mismatches = []
 
-    # Йдемо від старіших до новіших, щоб свіжіша заявка оновлювала статус
-    for msg in reversed(messages):
+def save_state(path: str, state: dict):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def send_webhook(webhook_url: str, embed: dict):
+    req = urllib.request.Request(
+        webhook_url,
+        data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "BCB1-Duty-Badger/2.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        resp.read()
+
+
+def main():
+    bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    guild_id = os.environ.get("DISCORD_GUILD_ID", "").strip()
+    vac_channel_id = os.environ.get("VACATION_CHANNEL_ID", "").strip()
+    webhook_url = os.environ.get("OFFICER_VACATION_WEBHOOK_URL", "").strip()
+
+    if not bot_token or not vac_channel_id or not webhook_url:
+        print("Не задано DISCORD_BOT_TOKEN / VACATION_CHANNEL_ID / OFFICER_VACATION_WEBHOOK_URL.")
+        sys.exit(1)
+
+    with open("data.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    members = data.get("members") or []
+    members_by_id = {str(m.get("account_id")): m for m in members if m.get("account_id") is not None}
+    members_by_nick = {norm_nick(m.get("nickname", "")): m for m in members if m.get("nickname")}
+
+    state = load_state(STATE_PATH)
+    vacations: dict[str, dict] = state["vacations"]
+    replied: dict[str, str] = state["replied_messages"]
+
+    now_kyiv = datetime.now(KYIV_TZ)
+    today_key = now_kyiv.strftime("%Y-%m-%d")
+
+    messages = fetch_messages(vac_channel_id, bot_token, limit_pages=3)
+    messages.sort(key=lambda m: m.get("id", "0"))
+
+    for msg in messages:
         author = msg.get("author") or {}
         if author.get("bot"):
             continue
 
+        content = (msg.get("content") or "").strip()
+        claimed_nick, days, reason = parse_application(content)
+        if not claimed_nick:
+            continue
+
         msg_id = str(msg.get("id", ""))
-        user_id = str(author.get("id", ""))
-        if not user_id:
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+        already_replied = replied.get(msg_id) == content_hash
+
+        matched = members_by_nick.get(norm_nick(claimed_nick))
+        if not matched:
+            if not already_replied:
+                send_reply(vac_channel_id, msg_id, bot_token, MSG_INVALID_NICK)
+                replied[msg_id] = content_hash
             continue
 
-        try:
-            ts = datetime.fromisoformat(msg["timestamp"].replace("Z", "+00:00")).astimezone(KYIV_TZ)
-        except Exception:
-            continue
-        if ts < cutoff:
-            continue
-
-        text = (msg.get("content") or "").strip()
-        if not text:
+        if days is None:
+            if not already_replied:
+                send_reply(vac_channel_id, msg_id, bot_token, MSG_MISSING_DAYS)
+                replied[msg_id] = content_hash
             continue
 
-        server_nick = get_guild_member_nick(guild_id, user_id, author, bot_token, nick_cache)
-        claimed_nick = extract_claimed_nick(text)
+        aid = str(matched.get("account_id"))
+        battles_now = int(matched.get("battles", 0) or 0)
+        last_battle_ts = int(matched.get("last_battle_time", 0) or 0)
+        msg_ts = int(datetime.fromisoformat(msg["timestamp"].replace("Z", "+00:00")).timestamp())
 
-        if claimed_nick and norm_nick(server_nick) == norm_nick(claimed_nick):
-            verified_nicks.add(norm_nick(server_nick))
-            # Якщо людина пізніше виправила повідомлення — знімаємо з розбіжностей
-            mismatches = [m for m in mismatches if m["message_id"] != msg_id]
-        else:
-            mismatches.append({
-                "message_id": msg_id,
-                "server_nick": server_nick,
-                "claimed_nick": claimed_nick,
-            })
-            if msg_id and msg_id not in warned_ids:
-                try:
-                    send_mismatch_reply(channel_id, msg_id, server_nick, claimed_nick, bot_token)
-                    warned_ids.add(msg_id)
-                except Exception as e:
-                    print(f"Не вдалося відповісти на повідомлення {msg_id}: {e}")
+        vacations[aid] = {
+            "account_id": aid,
+            "nickname": matched.get("nickname"),
+            "start_day_key": today_key,
+            "last_tick_day_key": today_key,
+            "remaining_days": days,
+            "initial_days": days,
+            "reason": reason,
+            "start_battles": battles_now,
+            "start_ts": msg_ts,
+            "last_battle_ts_seen": last_battle_ts,
+            "message_id": msg_id,
+            "message_url": (
+                f"https://discord.com/channels/{guild_id}/{vac_channel_id}/{msg_id}"
+                if guild_id else ""
+            ),
+            "status": "active",
+        }
 
-    bot_state["warned_ids"] = sorted(warned_ids)[-500:]
-    with open(state_path, "w", encoding="utf-8") as f:
-        json.dump(bot_state, f, ensure_ascii=False, indent=2)
+        if not already_replied:
+            send_reply(vac_channel_id, msg_id, bot_token, MSG_APPROVED)
+            replied[msg_id] = content_hash
 
-    return verified_nicks, mismatches
+    active_vac_lines = []
+    cancelled_lines = []
+    expired_lines = []
+    active_vacation_ids = set()
 
+    for aid, vac in list(vacations.items()):
+        if vac.get("status") != "active":
+            continue
 
-def main():
-    webhook_url = os.environ.get("DISCORD_OFFICER_WEBHOOK_URL", "").strip()
-    bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
-    vac_channel_id = os.environ.get("DISCORD_VACATION_CHANNEL_ID", "").strip()
-    guild_id = os.environ.get("DISCORD_GUILD_ID", "").strip()
+        mem = members_by_id.get(aid)
+        if not mem:
+            vac["status"] = "left_clan"
+            continue
 
-    with open("data.json", encoding="utf-8") as f:
-        data = json.load(f)
+        # Зворотний відлік: -1 кожного нового дня за Києвом
+        if vac.get("last_tick_day_key") != today_key:
+            vac["remaining_days"] = max(0, int(vac.get("remaining_days", 0)) - 1)
+            vac["last_tick_day_key"] = today_key
 
-    week_map = {
-        str(p.get("account_id")): p
-        for p in (data.get("current_week") or {}).get("players") or []
-    }
-    members = data.get("members") or []
+        battles_now = int(mem.get("battles", 0) or 0)
+        last_battle_ts = int(mem.get("last_battle_time", 0) or 0)
+        start_battles = int(vac.get("start_battles", battles_now) or 0)
+        start_ts = int(vac.get("start_ts", 0) or 0)
 
-    candidates = []
+        played_battle = (battles_now > start_battles) or (start_ts > 0 and last_battle_ts > start_ts + 60)
+        if played_battle:
+            vac["status"] = "cancelled_by_battle"
+            vac["cancelled_at"] = today_key
+            cancelled_lines.append(
+                f"• **{mem.get('nickname', aid)}** — зіграв бій (залишок було `{vac.get('remaining_days', 0)}` дн.)"
+            )
+            continue
+
+        rem = int(vac.get("remaining_days", 0) or 0)
+        if rem <= 0:
+            vac["status"] = "expired"
+            vac["expired_at"] = today_key
+            expired_lines.append(f"• **{mem.get('nickname', aid)}** — термін вийшов (0 дн.)")
+            continue
+
+        active_vacation_ids.add(aid)
+        line = f"• **{mem.get('nickname', aid)}** — залишилось `{rem}` дн."
+        if vac.get("reason"):
+            line += f" *({vac['reason'][:35]})*"
+        if vac.get("message_url"):
+            line += f" ([лінк]({vac['message_url']}))"
+        active_vac_lines.append(line)
+
+    # Кандидати на кік: 3+ дні АФК (або 0 боїв за тиждень), без активної відпустки
+    kick_candidates = []
     for m in members:
         aid = str(m.get("account_id"))
-        w = week_map.get(aid, {})
-        wb = int(w.get("weekly_battles", m.get("weekly_battles", 0)) or 0)
+        if aid in active_vacation_ids:
+            continue
         w_afk = int(m.get("week_afk_days", 0) or 0)
         t_afk = int(m.get("total_afk_days", 0) or 0)
-        reasons = []
-        if wb == 0:
-            reasons.append("0 боїв/тиж")
         if w_afk >= 3:
-            reasons.append(f"АФК тиж {w_afk}д")
-        if t_afk >= 14:
-            reasons.append(f"АФК заг {t_afk}д")
-        if reasons:
-            candidates.append((m.get("nickname", aid), wb, w_afk, t_afk, ", ".join(reasons)))
+            kick_candidates.append((m.get("nickname", aid), w_afk, t_afk))
+    kick_candidates.sort(key=lambda x: (-x[1], -x[2], x[0]))
 
-    verified_vacations = set()
-    mismatches = []
-    if bot_token and vac_channel_id:
-        verified_vacations, mismatches = collect_vacations(vac_channel_id, guild_id, bot_token)
+    kick_lines = [
+        f"• **{nick}** — АФК за тиждень: `{w}` дн. (загалом: `{t}`)"
+        for nick, w, t in kick_candidates[:15]
+    ]
 
-    actionable = []
-    on_vacation = []
-    for nick, wb, w_afk, t_afk, reason in candidates:
-        if norm_nick(nick) in verified_vacations:
-            on_vacation.append((nick, reason))
-        else:
-            actionable.append((nick, wb, w_afk, t_afk, reason))
+    # Обрізаємо старі реплаї, щоб файл не роздувався
+    if len(replied) > 1000:
+        keys = sorted(replied.keys())[-1000:]
+        replied = {k: replied[k] for k in keys}
+        state["replied_messages"] = replied
 
-    if not actionable and not on_vacation and not mismatches:
-        print("Немає кандидатів або розбіжностей.")
-        return
-
-    lines_act = [
-        f"• **{n}** — `{r}` (боїв: `{wb}`, АФК: `{wa}`/`{ta}`)"
-        for n, wb, wa, ta, r in actionable
-    ] or ["Немає"]
-    lines_vac = [f"• {n} *({r})*" for n, r in on_vacation] or ["Немає"]
-    lines_mis = [
-        f"• сервер: **{x['server_nick']}** | текст: **{x['claimed_nick'] or '—'}**"
-        for x in mismatches
-    ] or ["Немає"]
+    save_state(STATE_PATH, state)
 
     embed = {
-        "title": f"[BCB-1] Відсіювання неактивних ({data.get('current_week', {}).get('period', '—')})",
-        "color": 0xE74C3C if actionable else 0xF39C12,
+        "title": f"🦡 Діжурний Бурсук — звіт [BCB-1] ({data.get('current_week', {}).get('period', '—')})",
+        "color": 0xE74C3C if kick_candidates else 0x38BDF8,
         "fields": [
-            {"name": f"Без відпустки ({len(actionable)})", "value": "\n".join(lines_act)[:1024], "inline": False},
-            {"name": f"Підтверджена відпустка ({len(on_vacation)})", "value": "\n".join(lines_vac)[:1024], "inline": False},
-            {"name": f"Розбіжність ніків — НЕ зараховано ({len(mismatches)})", "value": "\n".join(lines_mis)[:1024], "inline": False},
+            {
+                "name": f"🚨 Кандидати на кік (АФК ≥ 3 дн., без відпустки: {len(kick_candidates)})",
+                "value": ("\n".join(kick_lines) or "Немає.")[:1024],
+                "inline": False,
+            },
+            {
+                "name": f"🏖️ У відпустці ({len(active_vac_lines)})",
+                "value": ("\n".join(active_vac_lines) or "Немає.")[:1024],
+                "inline": False,
+            },
+            {
+                "name": f"⚔️ Анульовано через бій ({len(cancelled_lines)})",
+                "value": ("\n".join(cancelled_lines) or "Немає.")[:1024],
+                "inline": False,
+            },
+            {
+                "name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})",
+                "value": ("\n".join(expired_lines) or "Немає.")[:1024],
+                "inline": False,
+            },
         ],
-        "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
+        "footer": {"text": f"Дані з data.json: {data.get('updated_at', '—')}"},
     }
 
-    if webhook_url:
-        req = urllib.request.Request(
-            webhook_url,
-            data=json.dumps({"embeds": [embed]}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "BCB1-OfficerBot/1.0"},
-        )
-        urllib.request.urlopen(req, timeout=15)
-        print("Звіт відправлено в офіцерський канал.")
-    else:
-        print(json.dumps(embed, ensure_ascii=False, indent=2))
+    send_webhook(webhook_url, embed)
+    print(
+        f"Готово. У відпустці: {len(active_vac_lines)}, "
+        f"кандидатів на кік: {len(kick_candidates)}, анульовано: {len(cancelled_lines)}."
+    )
 
 
 if __name__ == "__main__":
