@@ -51,7 +51,8 @@ jobs:
 
           medals = ["🥇", "🥈", "🥉"]
           top_lines = []
-          for idx, p in enumerate(players[:3]):
+          for idx, p in enumerate(players[:5]):
+              badge = medals[idx] if idx < 3 else f"▫️ {idx + 1}."
               nick = p.get("nickname", "—")
               wb = int(p.get("weekly_battles", 0) or 0)
               wd = int(p.get("weekly_dmg", 0) or 0)
@@ -59,26 +60,24 @@ jobs:
               total_sum = wb + wd + ww
 
               top_lines.append(
-                  f"{medals[idx]} {idx + 1}. {nick} "
-                  f"(+{wb:,}) ({wd:+,}) (+{ww:,}) "
-                  f"— разом: {total_sum:+,}"
+                  f"{badge} **{nick}** — `+{wb:,}` боїв | `{wd:+,}` урону | `+{ww:,}` перем. (разом: `{total_sum:+,}`)"
               )
 
           if not top_lines:
               top_lines.append("Немає даних у data.json.")
 
           parts = [
-              f"РЕЗУЛЬТАТИ ТИЖНЯ ({period})",
-              f"Найактивніший Бурсучок: {winner_nick}",
+              f"🛡️ **РЕЗУЛЬТАТИ ТИЖНЯ [BCB-1]** ({period})",
+              f"🏆 **Найактивніший Бурсучок:** **{winner_nick}**",
               "",
               "\n".join(top_lines),
               "",
-              "Дякуємо за участь, бажаю успіху у новому тижні!",
+              "🔥 Красунчики! Продовжуємо в тому ж дусі — кожен бій наближає клан до нового рекорду.",
+              "💡 *Корисно:* перевіряй АФК-лічильник на сайті та вчасно подавай заявку на відпустку.",
           ]
 
           if site_url:
-              parts.append("")
-              parts.append(f"Детальніше на сайті: {site_url}")
+              parts.append(f"🌐 Детальніше на сайті: {site_url}")
 
           content = "\n".join(parts).replace(",", " ")
 
