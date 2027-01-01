@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   check-vacations:
@@ -81,29 +82,85 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run vacation check
+      - name: Run vacation check (update state & board without early webhook)
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
           VACATION_CHANNEL_ID: ${{ secrets.VACATION_CHANNEL_ID }}
           VACATION_BOARD_CHANNEL_ID: ${{ secrets.VACATION_BOARD_CHANNEL_ID }}
           OFFICER_VACATION_WEBHOOK_URL: ${{ secrets.OFFICER_VACATION_WEBHOOK_URL }}
-        run: python officer_vacation_check.py
+          SKIP_OFFICER_WEBHOOK: "1"
+        run: python officer_vacation_check.py --skip-webhook
 
       - name: Commit updated vacation state and board
+        id: vac_commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add vacation_state.json vacation_board.json
           if git diff --cached --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "Змін у стані відпусток немає."
             exit 0
           fi
           git commit -m "Update vacation state and board"
           for attempt in 1 2 3; do
             if git push; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
               break
             fi
             echo "Повторна спроба push ($attempt/3)..."
             git pull --rebase --autostash origin main
           done
+
+      - name: Wait for GitHub Pages deployment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          python - <<'EOF'
+          import json, os, time, urllib.request
+
+          token = os.environ.get("GITHUB_TOKEN", "").strip()
+          repo = os.environ.get("REPO", "").strip()
+          if not token or not repo:
+              print("Немає токена/репо для перевірки Pages — невелика пауза.")
+              time.sleep(20)
+              raise SystemExit(0)
+
+          url = f"https://api.github.com/repos/{repo}/actions/workflows/pages-build-deployment/runs?per_page=5"
+          headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+          deadline = time.time() + 240
+          seen_completed = False
+
+          while time.time() < deadline:
+              try:
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      payload = json.loads(resp.read().decode("utf-8"))
+                  runs = payload.get("workflow_runs") or []
+                  if runs:
+                      latest = runs[0]
+                      status = latest.get("status")
+                      conclusion = latest.get("conclusion")
+                      if status == "completed":
+                          print(f"Pages deploy завершено: {conclusion}")
+                          seen_completed = True
+                          break
+              except Exception as e:
+                  print(f"[WARN] Перевірка Pages deploy: {e}")
+              time.sleep(10)
+
+          if not seen_completed:
+              print("Таймаут очікування Pages deploy — відправляємо звіт за актуальним станом репо.")
+          EOF
+
+      - name: Send officer report after sync & deploy
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          VACATION_CHANNEL_ID: ${{ secrets.VACATION_CHANNEL_ID }}
+          VACATION_BOARD_CHANNEL_ID: ""
+          OFFICER_VACATION_WEBHOOK_URL: ${{ secrets.OFFICER_VACATION_WEBHOOK_URL }}
+        run: python officer_vacation_check.py --webhook-only
