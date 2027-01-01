@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 19:29 (Kyiv)",
+  "updated_at": "2027-01-01 20:27 (Kyiv)",
   "update_interval_hours": 1,
   "custom_roles": {
     "leader": "Лідер",
@@ -7,7 +7,7 @@
     "private": "Солдат"
   },
   "last_check_battles": {
-    "596052736": 14227,
+    "596052736": 14230,
     "602107394": 3272,
     "686781059": 271,
     "670901639": 1535,
@@ -367,6 +367,11 @@
         "battles": 10016,
         "wins": 4739,
         "damage_dealt": 8513178
+      },
+      "620208266": {
+        "battles": 4748,
+        "wins": 2724,
+        "damage_dealt": 8926388
       }
     }
   },
@@ -408,13 +413,13 @@
         "nickname": "Billimiligan963",
         "role": "private",
         "role_key": "private",
-        "battles": 14227,
-        "wins": 7708,
-        "damage_dealt": 18133666,
-        "check_delta_battles": 2,
-        "weekly_battles": 10,
-        "weekly_wins": 5,
-        "weekly_dmg": 19886,
+        "battles": 14230,
+        "wins": 7710,
+        "damage_dealt": 18136920,
+        "check_delta_battles": 3,
+        "weekly_battles": 13,
+        "weekly_wins": 7,
+        "weekly_dmg": 23140,
         "week_afk_days": 0,
         "total_afk_days": 0
       },
@@ -833,8 +838,8 @@
   "best_week": {
     "period": "28.12 – 04.01.2027",
     "players_count": 7,
-    "total_score": 106479,
-    "weekly_battles": 64,
+    "total_score": 109738,
+    "weekly_battles": 67,
     "best_player": "Player_3337887374"
   },
   "title_cycle": {
@@ -933,15 +938,15 @@
       "nickname": "Billimiligan963",
       "role": "private",
       "role_key": "private",
-      "battles": 14227,
-      "wins": 7708,
-      "damage_dealt": 18133666,
-      "check_delta_battles": 2,
+      "battles": 14230,
+      "wins": 7710,
+      "damage_dealt": 18136920,
+      "check_delta_battles": 3,
       "winrate": 54.18,
       "avg_dmg": 1275,
       "survival_rate": 41.1,
       "joined_at": 1798553996,
-      "last_battle_time": 1798824323,
+      "last_battle_time": 1798825112,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
