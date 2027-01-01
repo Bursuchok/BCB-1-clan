@@ -8,13 +8,17 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-KYIV_TZ = timezone(timedelta(hours=2))
+try:
+    from zoneinfo import ZoneInfo
+    KYIV_TZ = ZoneInfo("Europe/Kyiv")
+except Exception:
+    KYIV_TZ = timezone(timedelta(hours=2))
+
 DISCORD_API = "https://discord.com/api/v10"
 STATE_PATH = "vacation_state.json"
 BOARD_JSON_PATH = "vacation_board.json"
 
-MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено через 1 хвилину."
-DELETE_DELAY_SECONDS = 60
+MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено автоматично."
 
 TERM_LABEL_PATTERN = (
     r"(?:"
@@ -31,8 +35,14 @@ TERM_LABEL_PATTERN = (
 )
 
 
+def atomic_write_json(path: str, payload: dict):
+    tmp_path = f"{path}.tmp.{os.getpid()}"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
+
+
 def has_note_skip_marker(text: str) -> bool:
-    """Пропускає шаблонні/довідкові повідомлення з маркером Note:."""
     if not text:
         return False
     return bool(re.search(r"(?im)(?:^|[\s`*_>#\-•])note\s*:", text))
@@ -49,7 +59,7 @@ def discord_request(
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-Duty-Badger/3.7",
+        "User-Agent": "BCB1-Duty-Badger/3.8",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -89,11 +99,9 @@ def extract_number_only(val: str) -> tuple[int | None, str]:
     text = (val or "").strip()
     if not text:
         return None, "empty"
-
     m_num = re.search(r"(?<!\d)(\d+)(?!\d)", text)
     if not m_num:
         return None, "no_digit"
-
     parsed = int(m_num.group(1))
     if parsed < 1:
         return None, "too_small"
@@ -153,12 +161,11 @@ def build_retry_message(issues: list[str], parsed: dict) -> str:
     nick_val = parsed.get("nick") or "ВАШ_НІК"
     days_val = str(parsed["days"]) if parsed.get("days") is not None else "ЦИФРА (наприклад: 1 або 32)"
     reason_val = parsed.get("reason") or "Причина (необов'язково)"
-
     bullets = "\n".join(f"• {item}" for item in issues)
     return (
         f"❌ **Заявку на відпустку не зараховано.**\n"
         f"{bullets}\n\n"
-        f"Будь ласка, **створіть нове повідомлення-заявку** (не редагуйте старе), повторивши дані за шаблоном:\n"
+        f"Будь ласка, **створіть нове повідомлення-заявку** (не редагуйте старе):\n"
         f"```text\n"
         f"Нік: {nick_val}\n"
         f"Термін: {days_val}\n"
@@ -213,6 +220,7 @@ def load_state(path: str) -> dict:
     default_state = {
         "vacations": {},
         "replied_messages": {},
+        "processed_messages": {},
         "board_message_id": None,
         "completed_notices": {},
     }
@@ -224,17 +232,13 @@ def load_state(path: str) -> dict:
             if isinstance(data, dict):
                 data.setdefault("vacations", {})
                 data.setdefault("replied_messages", {})
+                data.setdefault("processed_messages", {})
                 data.setdefault("board_message_id", None)
                 data.setdefault("completed_notices", {})
                 return data
     except Exception:
         pass
     return default_state
-
-
-def save_state(path: str, state: dict):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
 
 
 def save_public_vacation_board(
@@ -267,8 +271,7 @@ def save_public_vacation_board(
             for item in completed_entries
         ],
     }
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    atomic_write_json(path, payload)
 
 
 def send_webhook(webhook_url: str, embed: dict):
@@ -277,29 +280,12 @@ def send_webhook(webhook_url: str, embed: dict):
         data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "BCB1-Duty-Badger/3.7",
+            "User-Agent": "BCB1-Duty-Badger/3.8",
         },
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         resp.read()
-
-
-def purge_old_bot_boards(board_channel_id: str, bot_token: str, keep_id: str | None = None, limit: int = 15):
-    try:
-        me = discord_request("GET", "/users/@me", bot_token, allow_not_found=True) or {}
-        bot_id = str(me.get("id") or "")
-        msgs = discord_request("GET", f"/channels/{board_channel_id}/messages?limit={limit}", bot_token, allow_not_found=True) or []
-        for m in msgs:
-            mid = str(m.get("id") or "")
-            if not mid or (keep_id and mid == keep_id):
-                continue
-            author_id = str((m.get("author") or {}).get("id") or "")
-            if bot_id and author_id == bot_id:
-                delete_message(board_channel_id, mid, bot_token)
-                time.sleep(0.3)
-    except Exception as e:
-        print(f"[WARN] Очищення старих бордів: {e}")
 
 
 def refresh_vacation_board(
@@ -312,11 +298,6 @@ def refresh_vacation_board(
 ):
     if not board_channel_id:
         return
-
-    old_board_id = state.get("board_message_id")
-    if old_board_id:
-        delete_message(board_channel_id, str(old_board_id), bot_token)
-        time.sleep(0.35)
 
     sections = []
     if active_entries:
@@ -339,7 +320,6 @@ def refresh_vacation_board(
         sections.append("**Завершили відпустку (до 1 доби):**\n" + "\n".join(done_lines))
 
     body = "\n\n".join(sections)[:1900] if sections else "Наразі гравців у відпустці немає."
-
     embed = {
         "title": f"🏖️ У відпустці [BCB-1] ({len(active_entries)})",
         "description": body,
@@ -359,8 +339,12 @@ def refresh_vacation_board(
         return
 
     new_id = str(created["id"]) if isinstance(created, dict) and created.get("id") else None
-    state["board_message_id"] = new_id
-    purge_old_bot_boards(board_channel_id, bot_token, keep_id=new_id, limit=15)
+    old_board_id = state.get("board_message_id")
+    if new_id:
+        state["board_message_id"] = new_id
+        if old_board_id and str(old_board_id) != new_id:
+            time.sleep(0.3)
+            delete_message(board_channel_id, str(old_board_id), bot_token)
 
 
 def extract_player_metrics(mem: dict) -> tuple[int, int, float, int]:
@@ -368,7 +352,6 @@ def extract_player_metrics(mem: dict) -> tuple[int, int, float, int]:
     winrate = float(mem.get("winrate", 0.0) or 0.0)
     avg_dmg = float(mem.get("avg_dmg", 0.0) or 0.0)
     last_battle_ts = int(mem.get("last_battle_time", 0) or 0)
-
     if "damage_dealt" in mem and mem.get("damage_dealt") is not None:
         dmg_total = int(mem.get("damage_dealt", 0) or 0)
     else:
@@ -397,6 +380,7 @@ def main():
     state = load_state(STATE_PATH)
     vacations: dict[str, dict] = state["vacations"]
     replied: dict[str, str] = state["replied_messages"]
+    processed: dict[str, str] = state["processed_messages"]
     completed_notices: dict[str, dict] = state["completed_notices"]
 
     now_kyiv = datetime.now(KYIV_TZ)
@@ -404,7 +388,7 @@ def main():
     expire_notice_day_key = (now_kyiv + timedelta(days=1)).strftime("%Y-%m-%d")
 
     messages = fetch_messages(vac_channel_id, bot_token, limit_pages=3)
-    messages.sort(key=lambda m: m.get("id", "0"))
+    messages.sort(key=lambda m: int(m.get("id", "0") or 0))
 
     invalid_reports = []
     approved_count = 0
@@ -422,13 +406,15 @@ def main():
         if not parsed["has_any_label"] and not parsed["term_field_found"]:
             continue
 
+        msg_id = str(msg.get("id", ""))
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+        if processed.get(msg_id) == content_hash:
+            continue
+
         claimed_nick = parsed["nick"]
         days = parsed["days"]
         days_error = parsed["days_error"]
         reason = parsed["reason"]
-
-        msg_id = str(msg.get("id", ""))
-        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
         already_replied = replied.get(msg_id) == content_hash
 
         issues = []
@@ -437,9 +423,7 @@ def main():
         if not claimed_nick:
             issues.append("Не вказано ігровий нік у полі `Нік:`.")
         elif not matched:
-            issues.append(
-                f"Нік `{claimed_nick}` написано невірно або гравець не є учасником `[BCB-1]`."
-            )
+            issues.append(f"Нік `{claimed_nick}` написано невірно або гравець не є учасником `[BCB-1]`.")
 
         if days is None:
             if days_error == "too_small":
@@ -447,19 +431,24 @@ def main():
             elif days_error == "too_large":
                 issues.append("Кількість днів має бути не більше `365`.")
             elif days_error == "no_digit":
-                issues.append("У полі терміну немає цифри — вкажіть кількість днів саме цифрою (наприклад: `1` або `32`).")
+                issues.append("У полі терміну немає цифри — вкажіть кількість днів саме цифрою.")
             else:
-                issues.append("Не вказано термін відпустки цифрою (наприклад: `Термін: 1` або `Термін: 32`).")
+                issues.append("Не вказано термін відпустки цифрою.")
 
         if issues:
             invalid_reports.append(f"• `{claimed_nick or '—'}` — {'; '.join(issues)}")
             if not already_replied:
                 send_reply(vac_channel_id, msg_id, bot_token, build_retry_message(issues, parsed))
                 replied[msg_id] = content_hash
-                time.sleep(0.5)
+                time.sleep(0.4)
             continue
 
         aid = str(matched.get("account_id"))
+        existing = vacations.get(aid)
+        if existing and existing.get("status") == "active" and str(existing.get("message_id")) != msg_id:
+            processed[msg_id] = content_hash
+            continue
+
         battles_now, dmg_now, winrate_now, last_battle_ts = extract_player_metrics(matched)
         msg_ts = int(datetime.fromisoformat(msg["timestamp"].replace("Z", "+00:00")).timestamp())
 
@@ -485,13 +474,13 @@ def main():
             "term_field_found": parsed["term_field_found"],
         }
         completed_notices.pop(aid, None)
+        processed[msg_id] = content_hash
+        replied.pop(msg_id, None)
 
         notice_id = send_reply(vac_channel_id, msg_id, bot_token, MSG_APPROVED_TEMP)
-        time.sleep(DELETE_DELAY_SECONDS)
-        delete_message(vac_channel_id, msg_id, bot_token)
         if notice_id:
             delete_message(vac_channel_id, notice_id, bot_token)
-        replied.pop(msg_id, None)
+        delete_message(vac_channel_id, msg_id, bot_token)
         approved_count += 1
 
     active_vac_entries = []
@@ -510,39 +499,27 @@ def main():
             continue
 
         battles_now, dmg_now, winrate_now, last_battle_ts = extract_player_metrics(mem)
-
         start_battles = int(vac.get("start_battles", battles_now) or 0)
         start_dmg = int(vac.get("start_damage_dealt", dmg_now) or 0)
         start_winrate = float(vac.get("start_winrate", winrate_now) or 0.0)
-        start_ts = int(vac.get("start_ts", 0) or 0)
-
-        if "start_damage_dealt" not in vac:
-            vac["start_damage_dealt"] = dmg_now
-            start_dmg = dmg_now
-        if "start_winrate" not in vac:
-            vac["start_winrate"] = winrate_now
-            start_winrate = winrate_now
-
-        delta_battles = battles_now > start_battles
-        delta_dmg = dmg_now >= start_dmg + 1
-        delta_winrate = abs(winrate_now - start_winrate) > 1e-9
-        recent_battle = start_ts > 0 and last_battle_ts > start_ts + 60
+        prev_battle_ts = int(vac.get("last_battle_ts_seen", last_battle_ts) or 0)
 
         reasons = []
-        if delta_battles:
+        if battles_now > start_battles:
             reasons.append(f"боїв {start_battles} -> {battles_now}")
-        elif recent_battle:
-            reasons.append("новий last_battle_time")
-        if delta_dmg:
+        if dmg_now >= start_dmg + 1:
             reasons.append(f"урон +{dmg_now - start_dmg}")
-        if delta_winrate:
+        if abs(winrate_now - start_winrate) > 1e-9:
             reasons.append(f"% перемог {start_winrate:.2f}% -> {winrate_now:.2f}%")
+        if not reasons and prev_battle_ts > 0 and last_battle_ts > prev_battle_ts:
+            reasons.append("новий last_battle_time")
+
+        vac["last_battle_ts_seen"] = max(prev_battle_ts, last_battle_ts)
 
         if reasons:
             vac["status"] = "cancelled_by_battle"
             vac["cancelled_at"] = today_key
             reason_txt = ", ".join(reasons)
-            print(f"[INFO] Відпустку {mem.get('nickname', aid)} анульовано: {reason_txt}.")
             cancelled_lines.append(
                 f"• **{mem.get('nickname', aid)}** — зсув статистики ({reason_txt}); залишок було `{vac.get('remaining_days', 0)}` дн."
             )
@@ -576,7 +553,6 @@ def main():
             "initial_days": init_days,
             "reason": vac.get("reason", ""),
         })
-
         line = f"• **{nick_actual}** — залишилось `{rem}` дн."
         if vac.get("reason"):
             line += f" *({vac['reason'][:35]})*"
@@ -584,10 +560,7 @@ def main():
 
     completed_entries = []
     for aid, info in list(completed_notices.items()):
-        if aid in active_vacation_ids:
-            completed_notices.pop(aid, None)
-            continue
-        if str(info.get("expires_on_day_key", "")) <= today_key:
+        if aid in active_vacation_ids or str(info.get("expires_on_day_key", "")) <= today_key:
             completed_notices.pop(aid, None)
             continue
         completed_entries.append(info)
@@ -621,11 +594,11 @@ def main():
     ]
 
     if len(replied) > 1000:
-        keys = sorted(replied.keys())[-1000:]
-        replied = {k: replied[k] for k in keys}
-        state["replied_messages"] = replied
+        state["replied_messages"] = {k: replied[k] for k in sorted(replied.keys())[-1000:]}
+    if len(processed) > 2000:
+        state["processed_messages"] = {k: processed[k] for k in sorted(processed.keys())[-2000:]}
 
-    save_state(STATE_PATH, state)
+    atomic_write_json(STATE_PATH, state)
     save_public_vacation_board(
         BOARD_JSON_PATH,
         active_vac_entries,
@@ -637,41 +610,15 @@ def main():
         "title": f"🦡 Діжурний Бурсук — звіт [BCB-1] ({data.get('current_week', {}).get('period', '—')})",
         "color": 0xE74C3C if kick_candidates else 0x38BDF8,
         "fields": [
-            {
-                "name": f"🚨 Кандидати на кік (АФК ≥ 3 дн., без відпустки: {len(kick_candidates)})",
-                "value": ("\n".join(kick_lines) or "Немає.")[:1024],
-                "inline": False,
-            },
-            {
-                "name": f"🏖️ У відпустці ({len(active_vac_lines)})",
-                "value": ("\n".join(active_vac_lines) or "Немає.")[:1024],
-                "inline": False,
-            },
-            {
-                "name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})",
-                "value": ("\n".join(cancelled_lines) or "Немає.")[:1024],
-                "inline": False,
-            },
-            {
-                "name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})",
-                "value": ("\n".join(expired_lines) or "Немає.")[:1024],
-                "inline": False,
-            },
-            {
-                "name": f"⚠️ Помилкові / неповні заявки ({len(invalid_reports)})",
-                "value": ("\n".join(invalid_reports[:10]) or "Немає.")[:1024],
-                "inline": False,
-            },
+            {"name": f"🚨 Кандидати на кік (АФК ≥ 3 дн., без відпустки: {len(kick_candidates)})", "value": ("\n".join(kick_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"🏖️ У відпустці ({len(active_vac_lines)})", "value": ("\n".join(active_vac_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})", "value": ("\n".join(cancelled_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})", "value": ("\n".join(expired_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"⚠️ Помилкові / неповні заявки ({len(invalid_reports)})", "value": ("\n".join(invalid_reports[:10]) or "Немає.")[:1024], "inline": False},
         ],
         "footer": {"text": f"Дані з data.json: {data.get('updated_at', '—')} · Схвалено: {approved_count}"},
     }
-
     send_webhook(webhook_url, embed)
-    print(
-        f"Готово. Схвалено: {approved_count}, у відпустці: {len(active_vac_lines)}, "
-        f"анульовано: {len(cancelled_lines)}, завершено на борді: {len(completed_entries)}, "
-        f"кандидатів на кік: {len(kick_candidates)}."
-    )
 
 
 if __name__ == "__main__":
