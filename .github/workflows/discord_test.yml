@@ -1,10 +1,10 @@
-name: Send Current Stats to Discord
+name: Discord Weekly Test
 
 on:
   workflow_dispatch:
 
 jobs:
-  send-discord:
+  send-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -13,83 +13,65 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Send current stats to Discord
+      - name: Send weekly summary to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          SITE_URL: "https://bursuchok.github.io/BCB-1-clan/"
         run: |
           python - <<'EOF'
-          import json, os, sys, urllib.request
+          import json, os, urllib.request
 
-          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-          if not webhook:
-              print("DISCORD_WEBHOOK_URL не задано в GitHub Secrets.")
-              sys.exit(1)
+          webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not webhook_url:
+              raise SystemExit("DISCORD_WEBHOOK_URL не задано.")
 
           with open("data.json", encoding="utf-8") as f:
               data = json.load(f)
 
-          site_url = os.environ.get("SITE_URL", "").strip()
-
           lw = data.get("last_week") or {}
           cw = data.get("current_week") or {}
-          source_week = lw if lw.get("players") else cw
+          source_week = cw if cw.get("players") else lw
+          players = source_week.get("players") or []
 
-          period = source_week.get("period") or "—"
-          players = list(source_week.get("players") or [])
-          players.sort(key=lambda x: x.get("weekly_battles", 0), reverse=True)
+          if not players:
+              print("Немає даних для відправки в Discord.")
+              raise SystemExit(0)
 
-          winner = data.get("last_week_winner") or {}
-          title_meta = data.get("title_meta") or {}
-          winner_nick = (
-              winner.get("nickname")
-              or title_meta.get("holder_nick")
-              or (players[0].get("nickname") if players else "—")
-          )
+          sorted_players = sorted(players, key=lambda x: x.get("weekly_battles", 0), reverse=True)
+          winner = sorted_players[0]
 
-          medals = ["🥇", "🥈", "🥉"]
-          top_lines = []
-          for idx, p in enumerate(players[:5]):
-              badge = medals[idx] if idx < 3 else f"▫️ {idx + 1}."
-              nick = p.get("nickname", "—")
-              wb = int(p.get("weekly_battles", 0) or 0)
-              wd = int(p.get("weekly_dmg", 0) or 0)
-              ww = int(p.get("weekly_wins", 0) or 0)
-              total_sum = wb + wd + ww
-
-              top_lines.append(
-                  f"{badge} **{nick}** — `+{wb:,}` боїв | `{wd:+,}` урону | `+{ww:,}` перем. (разом: `{total_sum:+,}`)"
+          lines = []
+          for idx, p in enumerate(sorted_players[:10], start=1):
+              lines.append(
+                  f"{idx}. **{p.get('nickname', '—')}** — {p.get('weekly_battles', 0)} боїв "
+                  f"(урон: {p.get('weekly_dmg', 0):,}, перемоги: {p.get('weekly_wins', 0)})"
               )
 
-          if not top_lines:
-              top_lines.append("Немає даних у data.json.")
+          embed = {
+              "title": f"🏆 Тестовий підсумок тижня [BCB-1] ({source_week.get('period', '—')})",
+              "description": "\n".join(lines)[:4000],
+              "color": 0xF59E0B,
+              "fields": [
+                  {
+                      "name": "🥇 Лідер тижня",
+                      "value": f"**{winner.get('nickname', '—')}** — {winner.get('weekly_battles', 0)} боїв",
+                      "inline": False,
+                  }
+              ],
+              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
+          }
 
-          parts = [
-              f"🛡️ **РЕЗУЛЬТАТИ ТИЖНЯ [BCB-1]** ({period})",
-              f"🏆 **Найактивніший Бурсучок:** **{winner_nick}**",
-              "",
-              "\n".join(top_lines),
-              "",
-              "🔥 Красунчики! Продовжуємо в тому ж дусі — кожен бій наближає клан до нового рекорду.",
-              "💡 *Корисно:* перевіряй АФК-лічильник на сайті та вчасно подавай заявку на відпустку.",
-          ]
-
-          if site_url:
-              parts.append(f"🌐 Детальніше на сайті: {site_url}")
-
-          content = "\n".join(parts).replace(",", " ")
-
-          payload = json.dumps({"content": content}, ensure_ascii=False).encode("utf-8")
           req = urllib.request.Request(
-              webhook,
-              data=payload,
+              webhook_url,
+              data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
               headers={
                   "Content-Type": "application/json",
-                  "User-Agent": "BCB1-Discord-Notifier/1.0",
+                  "User-Agent": "BCB1-Weekly-Test/1.0",
               },
+              method="POST",
           )
-          with urllib.request.urlopen(req, timeout=15) as resp:
-              print(f"Discord HTTP {resp.status}")
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              resp.read()
+          print("Тестове повідомлення відправлено.")
           EOF
