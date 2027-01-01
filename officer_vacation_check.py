@@ -61,7 +61,7 @@ def discord_request(
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-Duty-Badger/3.8",
+        "User-Agent": "BCB1-Duty-Badger/3.9",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -260,6 +260,17 @@ def load_state(path: str) -> dict:
     return default_state
 
 
+def load_board_json(path: str) -> dict:
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 def save_public_vacation_board(
     path: str,
     active_entries: list[dict],
@@ -299,7 +310,7 @@ def send_webhook(webhook_url: str, embed: dict):
         data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "BCB1-Duty-Badger/3.8",
+            "User-Agent": "BCB1-Duty-Badger/3.9",
         },
         method="POST",
     )
@@ -378,7 +389,134 @@ def extract_player_metrics(mem: dict) -> tuple[int, int, float, int]:
     return battles, dmg_total, winrate, last_battle_ts
 
 
+def build_officer_embed(
+    data: dict,
+    kick_lines: list[str],
+    kick_count: int,
+    active_vac_lines: list[str],
+    cancelled_lines: list[str],
+    expired_lines: list[str],
+    duplicate_reports: list[str],
+    invalid_reports: list[str],
+    approved_count: int,
+    dashboard_url: str,
+    note_suffix: str = "",
+) -> dict:
+    footer_text = f"Дані з data.json: {data.get('updated_at', '—')} · Схвалено: {approved_count}"
+    if note_suffix:
+        footer_text += f" · {note_suffix}"
+
+    return {
+        "title": f"🦡 Діжурний Бурсук — звіт [BCB-1] ({data.get('current_week', {}).get('period', '—')})",
+        "description": f"🌐 Дашборд клану: <{dashboard_url}>",
+        "color": 0xE74C3C if kick_count else 0x38BDF8,
+        "fields": [
+            {"name": f"🚨 Кандидати на кік (АФК ≥ 3 дн., без відпустки: {kick_count})", "value": ("\n".join(kick_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"🏖️ У відпустці ({len(active_vac_lines)})", "value": ("\n".join(active_vac_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})", "value": ("\n".join(cancelled_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})", "value": ("\n".join(expired_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"🔁 Повторні заявки під час відпустки ({len(duplicate_reports)})", "value": ("\n".join(duplicate_reports[:10]) or "Немає.")[:1024], "inline": False},
+            {"name": f"⚠️ Помилкові / неповні заявки ({len(invalid_reports)})", "value": ("\n".join(invalid_reports[:10]) or "Немає.")[:1024], "inline": False},
+        ],
+        "footer": {"text": footer_text[:2048]},
+    }
+
+
+def compute_kick_candidates(members: list[dict], active_vacation_ids: set[str]) -> list[tuple[str, int, int]]:
+    kick_candidates = []
+    for m in members:
+        aid = str(m.get("account_id"))
+        if aid in active_vacation_ids:
+            continue
+        w_afk = int(m.get("week_afk_days", 0) or 0)
+        t_afk = int(m.get("total_afk_days", 0) or 0)
+        if w_afk >= 3:
+            kick_candidates.append((m.get("nickname", aid), w_afk, t_afk))
+    kick_candidates.sort(key=lambda x: (-x[1], -x[2], x[0]))
+    return kick_candidates
+
+
+def run_webhook_only(data: dict, webhook_url: str, dashboard_url: str):
+    if not webhook_url:
+        print("Не задано OFFICER_VACATION_WEBHOOK_URL — пропускаємо відправку звіту.")
+        return
+
+    members = data.get("members") or []
+    board = load_board_json(BOARD_JSON_PATH)
+    state = load_state(STATE_PATH)
+    vacations: dict[str, dict] = state.get("vacations") or {}
+
+    now_kyiv = datetime.now(KYIV_TZ)
+    today_key = now_kyiv.strftime("%Y-%m-%d")
+
+    active_board = board.get("active") if isinstance(board.get("active"), list) else []
+    completed_board = board.get("completed") if isinstance(board.get("completed"), list) else []
+
+    active_vacation_ids = {
+        str(item.get("account_id"))
+        for item in active_board
+        if item.get("account_id") is not None
+    }
+    if not active_vacation_ids:
+        active_vacation_ids = {
+            str(aid) for aid, v in vacations.items() if isinstance(v, dict) and v.get("status") == "active"
+        }
+
+    active_vac_lines = []
+    for item in active_board:
+        nick = item.get("nickname", "—")
+        rem = int(item.get("remaining_days", 0) or 0)
+        reason = (item.get("reason") or "").strip()
+        line = f"• **{nick}** — залишилось `{rem}` дн."
+        if reason:
+            line += f" *({reason[:35]})*"
+        active_vac_lines.append(line)
+
+    expired_lines = [
+        f"• **{item.get('nickname', '—')}** — Ваша відпустка офіційно завершена."
+        for item in completed_board
+    ]
+
+    cancelled_lines = []
+    for aid, v in vacations.items():
+        if not isinstance(v, dict):
+            continue
+        if v.get("status") == "cancelled_by_battle" and v.get("cancelled_at") == today_key:
+            cancelled_lines.append(
+                f"• **{v.get('nickname', aid)}** — анульовано через активність (залишок було `{v.get('remaining_days', 0)}` дн.)"
+            )
+
+    kick_candidates = compute_kick_candidates(members, active_vacation_ids)
+    kick_lines = [
+        f"• **{nick}** — АФК за тиждень: `{w}` дн. (загалом: `{t}`)"
+        for nick, w, t in kick_candidates[:15]
+    ]
+
+    embed = build_officer_embed(
+        data=data,
+        kick_lines=kick_lines,
+        kick_count=len(kick_candidates),
+        active_vac_lines=active_vac_lines,
+        cancelled_lines=cancelled_lines,
+        expired_lines=expired_lines,
+        duplicate_reports=[],
+        invalid_reports=[],
+        approved_count=0,
+        dashboard_url=dashboard_url,
+        note_suffix="Звіт після деплою",
+    )
+    send_webhook(webhook_url, embed)
+    print("Фінальний звіт офіцерів відправлено (--webhook-only).")
+
+
 def main():
+    args = set(sys.argv[1:])
+    webhook_only = "--webhook-only" in args
+    skip_webhook = (
+        "--skip-webhook" in args
+        or os.environ.get("SKIP_OFFICER_WEBHOOK", "").strip().lower() in ("1", "true", "yes")
+    )
+
     bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     guild_id = os.environ.get("DISCORD_GUILD_ID", "").strip()
     vac_channel_id = os.environ.get("VACATION_CHANNEL_ID", "").strip()
@@ -386,12 +524,19 @@ def main():
     webhook_url = os.environ.get("OFFICER_VACATION_WEBHOOK_URL", "").strip()
     dashboard_url = (os.environ.get("CLAN_DASHBOARD_URL") or DEFAULT_DASHBOARD_URL).strip()
 
-    if not bot_token or not vac_channel_id or not webhook_url:
-        print("Не задано DISCORD_BOT_TOKEN / VACATION_CHANNEL_ID / OFFICER_VACATION_WEBHOOK_URL.")
-        sys.exit(1)
-
     with open("data.json", "r", encoding="utf-8") as f:
         data = json.load(f)
+
+    if webhook_only:
+        run_webhook_only(data, webhook_url, dashboard_url)
+        return
+
+    if not bot_token or not vac_channel_id:
+        print("Не задано DISCORD_BOT_TOKEN / VACATION_CHANNEL_ID.")
+        sys.exit(1)
+    if not skip_webhook and not webhook_url:
+        print("Не задано OFFICER_VACATION_WEBHOOK_URL (або використайте --skip-webhook).")
+        sys.exit(1)
 
     members = data.get("members") or []
     members_by_id = {str(m.get("account_id")): m for m in members if m.get("account_id") is not None}
@@ -618,17 +763,7 @@ def main():
         updated_at_str=data.get("updated_at", now_kyiv.strftime("%Y-%m-%d %H:%M (Kyiv)")),
     )
 
-    kick_candidates = []
-    for m in members:
-        aid = str(m.get("account_id"))
-        if aid in active_vacation_ids:
-            continue
-        w_afk = int(m.get("week_afk_days", 0) or 0)
-        t_afk = int(m.get("total_afk_days", 0) or 0)
-        if w_afk >= 3:
-            kick_candidates.append((m.get("nickname", aid), w_afk, t_afk))
-    kick_candidates.sort(key=lambda x: (-x[1], -x[2], x[0]))
-
+    kick_candidates = compute_kick_candidates(members, active_vacation_ids)
     kick_lines = [
         f"• **{nick}** — АФК за тиждень: `{w}` дн. (загалом: `{t}`)"
         for nick, w, t in kick_candidates[:15]
@@ -647,19 +782,22 @@ def main():
         data.get("updated_at", now_kyiv.strftime("%Y-%m-%d %H:%M (Kyiv)")),
     )
 
-    embed = {
-        "title": f"🦡 Діжурний Бурсук — звіт [BCB-1] ({data.get('current_week', {}).get('period', '—')})",
-        "color": 0xE74C3C if kick_candidates else 0x38BDF8,
-        "fields": [
-            {"name": f"🚨 Кандидати на кік (АФК ≥ 3 дн., без відпустки: {len(kick_candidates)})", "value": ("\n".join(kick_lines) or "Немає.")[:1024], "inline": False},
-            {"name": f"🏖️ У відпустці ({len(active_vac_lines)})", "value": ("\n".join(active_vac_lines) or "Немає.")[:1024], "inline": False},
-            {"name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})", "value": ("\n".join(cancelled_lines) or "Немає.")[:1024], "inline": False},
-            {"name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})", "value": ("\n".join(expired_lines) or "Немає.")[:1024], "inline": False},
-            {"name": f"🔁 Повторні заявки під час відпустки ({len(duplicate_reports)})", "value": ("\n".join(duplicate_reports[:10]) or "Немає.")[:1024], "inline": False},
-            {"name": f"⚠️ Помилкові / неповні заявки ({len(invalid_reports)})", "value": ("\n".join(invalid_reports[:10]) or "Немає.")[:1024], "inline": False},
-        ],
-        "footer": {"text": f"Дані з data.json: {data.get('updated_at', '—')} · Схвалено: {approved_count}"},
-    }
+    if skip_webhook:
+        print("Вебхук офіцерів пропущено (--skip-webhook / SKIP_OFFICER_WEBHOOK).")
+        return
+
+    embed = build_officer_embed(
+        data=data,
+        kick_lines=kick_lines,
+        kick_count=len(kick_candidates),
+        active_vac_lines=active_vac_lines,
+        cancelled_lines=cancelled_lines,
+        expired_lines=expired_lines,
+        duplicate_reports=duplicate_reports,
+        invalid_reports=invalid_reports,
+        approved_count=approved_count,
+        dashboard_url=dashboard_url,
+    )
     send_webhook(webhook_url, embed)
 
 
