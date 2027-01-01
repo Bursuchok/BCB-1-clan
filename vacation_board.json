@@ -1,15 +1,7 @@
 {
-  "updated_at": "2027-01-01 21:24 (Kyiv)",
-  "active_count": 1,
+  "updated_at": "2027-01-01 22:06 (Kyiv)",
+  "active_count": 0,
   "completed_count": 0,
-  "active": [
-    {
-      "account_id": "596200158",
-      "nickname": "BURSUK_V_TANKE",
-      "remaining_days": 340,
-      "initial_days": 340,
-      "reason": "(необов'язково): ТЕСТ"
-    }
-  ],
+  "active": [],
   "completed": []
 }
