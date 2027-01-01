@@ -105,6 +105,34 @@
     .drop-arrow { color: var(--muted); font-weight: 700; margin-left: 4px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
 
+    /* Ліги таблиці "Статисти" */
+    .stat-row-1 { background: rgba(255, 209, 102, 0.14); }
+    .stat-row-2 { background: rgba(192, 132, 252, 0.13); }
+    .stat-row-3 { background: rgba(56, 189, 248, 0.12); }
+    .stat-row-4 { background: rgba(74, 222, 128, 0.10); }
+    .stat-row-5 { background: rgba(250, 204, 21, 0.08); }
+
+    .stat-row-1 td { border-bottom-color: rgba(255, 209, 102, 0.30); }
+    .stat-row-2 td { border-bottom-color: rgba(192, 132, 252, 0.28); }
+    .stat-row-3 td { border-bottom-color: rgba(56, 189, 248, 0.25); }
+    .stat-row-4 td { border-bottom-color: rgba(74, 222, 128, 0.22); }
+    .stat-row-5 td { border-bottom-color: rgba(250, 204, 21, 0.20); }
+
+    .stat-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .stat-1 { background: rgba(255, 209, 102, 0.2); border-color: #ffd166; color: #fff3b0; }
+    .stat-2 { background: rgba(192, 132, 252, 0.2); border-color: #c084fc; color: #f3e8ff; }
+    .stat-3 { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #e0f2fe; }
+    .stat-4 { background: rgba(74, 222, 128, 0.18); border-color: #4ade80; color: #dcfce7; }
+    .stat-5 { background: rgba(250, 204, 21, 0.16); border-color: #facc15; color: #fef9c3; }
+
     /* Довідка */
     .help-card {
       background: var(--card);
@@ -412,6 +440,23 @@
           <tbody id="tbody-members"></tbody>
         </table>
       </div>
+
+      <h2 class="section-title">Статисти</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Місце</th>
+              <th>Нікнейм</th>
+              <th>Боїв</th>
+              <th>Перемоги %</th>
+              <th>Сер. урон</th>
+              <th>Виживання %</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-statists"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="tab-panel" id="tab-leaders">
@@ -700,6 +745,7 @@
         renderLastWeek();
         renderBestWeek();
         renderMembers();
+        renderStatists();
         renderLeaders();
         updateCountdown();
       } catch (e) {
@@ -831,6 +877,72 @@
             <td class="${getAfkClass(tAfk)}">${tAfk} дн.</td>
             <td class="num">${fmtDate(m.joined_at)}</td>
             <td class="num">${fmtDate(m.last_battle_time)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getStatistStyle(place) {
+      const palette = [
+        { cls: 'stat-1', rowCls: 'stat-row-1', label: '1 місце' },
+        { cls: 'stat-2', rowCls: 'stat-row-2', label: '2 місце' },
+        { cls: 'stat-3', rowCls: 'stat-row-3', label: '3 місце' },
+        { cls: 'stat-4', rowCls: 'stat-row-4', label: '4 місце' },
+        { cls: 'stat-5', rowCls: 'stat-row-5', label: '5 місце' }
+      ];
+      return palette[place - 1] || palette[4];
+    }
+
+    function renderStatists() {
+      const tbody = document.getElementById('tbody-statists');
+      if (!tbody) return;
+
+      const eligible = (state.members || [])
+        .filter(m => Number(m.battles || 0) >= 5000);
+
+      if (!eligible.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Немає гравців із 5 000+ боїв на акаунті</td></tr>';
+        return;
+      }
+
+      const groupsMap = new Map();
+      eligible.forEach(m => {
+        const wrVal = Number(m.winrate || 0);
+        const key = wrVal.toFixed(2);
+        if (!groupsMap.has(key)) groupsMap.set(key, { wr: wrVal, players: [] });
+        groupsMap.get(key).players.push(m);
+      });
+
+      const topGroups = [...groupsMap.values()]
+        .sort((a, b) => b.wr - a.wr)
+        .slice(0, 5);
+
+      tbody.innerHTML = topGroups.map((group, idx) => {
+        const place = idx + 1;
+        const rank = getStatistStyle(place);
+        const players = group.players.sort((a, b) => (a.nickname || '').localeCompare(b.nickname || ''));
+
+        const namesHtml = players
+          .map(p => `<strong>${p.nickname}</strong>${renderRoleBadge(p)}`)
+          .join('<br>');
+        const battlesHtml = players
+          .map(p => `${Number(p.battles || 0).toLocaleString('uk-UA')}`)
+          .join('<br>');
+        const avgDmgHtml = players
+          .map(p => `<span class="${getDmgClass(p.avg_dmg)}">${Number(p.avg_dmg || 0).toLocaleString('uk-UA')}</span>`)
+          .join('<br>');
+        const survHtml = players
+          .map(p => `${Number(p.survival_rate || 0).toFixed(1)}%`)
+          .join('<br>');
+
+        return `
+          <tr class="${rank.rowCls}">
+            <td><span class="stat-badge ${rank.cls}">${rank.label}</span></td>
+            <td>${namesHtml}</td>
+            <td class="num">${battlesHtml}</td>
+            <td class="${getWrClass(group.wr)}">${group.wr.toFixed(2)}%</td>
+            <td class="num">${avgDmgHtml}</td>
+            <td class="num">${survHtml}</td>
           </tr>
         `;
       }).join('');
