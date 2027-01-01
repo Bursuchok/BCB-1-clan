@@ -115,7 +115,7 @@
     "week_key": "2026-12-28",
     "awarded_ids": []
   },
-  "title_meta": null,
+  "title_meta": {},
   "leaders": {},
   "members": [
     { "account_id": "562754723", "nickname": "BlltzKrik", "role": "Солдат", "role_key": "private", "battles": 25504, "winrate": 45.22, "avg_dmg": 853, "survival_rate": 20.5, "joined_at": 1798540095, "last_battle_time": 1798803101, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
