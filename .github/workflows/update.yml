@@ -29,6 +29,7 @@ jobs:
       - name: Run update script
         env:
           WG_APP_ID: ${{ secrets.WG_APP_ID }}
+          WG_API_REALM: ${{ secrets.WG_API_REALM }}
         run: python update_stats.py
 
       - name: Commit and push updated data
