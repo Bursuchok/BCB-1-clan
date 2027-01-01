@@ -2,7 +2,7 @@ name: Update Clan Stats
 
 on:
   schedule:
-    - cron: '1 22,1,4,7,10,13,16,19 * * *'
+    - cron: '1 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -50,7 +50,7 @@ jobs:
         if: steps.check_diff.outputs.data_changed == 'true'
         run: |
           python - <<'EOF'
-          import hashlib, json, os, subprocess
+          import hashlib, json, subprocess
 
           def last_week_sig(path):
               try:
@@ -107,8 +107,10 @@ jobs:
           site_url = os.environ.get("SITE_URL", "").strip()
 
           sorted_players = sorted(players, key=lambda x: x.get("weekly_battles", 0), reverse=True)
+          medals = ["🥇", "🥈", "🥉"]
           lines = []
           for idx, p in enumerate(sorted_players[:10], start=1):
+              prefix = medals[idx - 1] if idx <= 3 else f"**{idx}.**"
               nick = p.get("nickname", "—")
               wb = int(p.get("weekly_battles", 0) or 0)
               wd = int(p.get("weekly_dmg", 0) or 0)
@@ -116,7 +118,7 @@ jobs:
               afk_w = int(p.get("week_afk_days", 0) or 0)
               afk_t = int(p.get("total_afk_days", 0) or 0)
               lines.append(
-                  f"**{idx}. {nick}** — `+{wb}` боїв | `{wd:+,}` урону | `+{ww}` перем. | АФК: `{afk_w}`/`{afk_t}`"
+                  f"{prefix} **{nick}** — `+{wb}` боїв | `{wd:+,}` урону | `+{ww}` перем. | АФК: `{afk_w}`/`{afk_t}`"
               )
 
           winner_nick = winner.get("nickname") or (sorted_players[0].get("nickname") if sorted_players else "—")
@@ -125,24 +127,26 @@ jobs:
           is_record = bool(best.get("period") == period and best_holder == winner_nick)
 
           description = (
-              f"🏆 **Титул найкращого тижня:** **{winner_nick}** (`+{winner_battles}` боїв)"
-              + (" *(новий рекорд клану!)*" if is_record else "")
+              f"🎉 **Тиждень завершено! Дякуємо кожному бійцю [BCB-1] за активність!**\n"
+              f"🏆 **Найактивніший Бурсучок:** **{winner_nick}** (`+{winner_battles}` боїв)"
+              + (" 🔥 *(НОВИЙ РЕКОРД КЛАНУ!)*" if is_record else "")
+              + "\n💡 *Нагадування: якщо плануєш паузу — оформи відпустку вчасно, щоб не потрапити до списку відсіювання.*"
           )
           if site_url:
-              description += f"\n🔗 [Більше інформації на сайті]({site_url})"
+              description += f"\n🌐 [Відкрити повну статистику на сайті]({site_url})"
 
           embed = {
-              "title": f"[BCB-1] Підсумки тижня ({period})",
+              "title": f"🛡️ [BCB-1] Підсумки тижня ({period})",
               "description": description,
               "color": 0xF39C12,
               "fields": [
                   {
-                      "name": "Результати тижня",
+                      "name": "📊 Топ активності за тиждень",
                       "value": ("\n".join(lines)[:1024] if lines else "Немає даних"),
                       "inline": False,
                   }
               ],
-              "footer": {"text": f"Оновлено: {data.get('updated_at', '—')}"},
+              "footer": {"text": f"⏱️ Оновлено: {data.get('updated_at', '—')} · Інтервал: щогодини"},
           }
 
           req = urllib.request.Request(
