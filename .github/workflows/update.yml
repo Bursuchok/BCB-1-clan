@@ -5,6 +5,10 @@ on:
     - cron: '1 22,1,4,7,10,13,16,19 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: update-clan-stats
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -77,13 +83,18 @@ jobs:
           EOF
 
       - name: Send weekly summary to Discord
-        if: steps.week_check.outputs.week_changed == 'true' && secrets.DISCORD_WEBHOOK_URL != ''
+        if: steps.week_check.outputs.week_changed == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SITE_URL: "https://bursuchok.github.io/BCB-1-clan/"
         run: |
           python - <<'EOF'
           import json, os, urllib.request
+
+          webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not webhook_url:
+              print("DISCORD_WEBHOOK_URL не задано, пропускаємо відправку.")
+              raise SystemExit(0)
 
           with open("data.json", encoding="utf-8") as f:
               data = json.load(f)
@@ -135,7 +146,7 @@ jobs:
           }
 
           req = urllib.request.Request(
-              os.environ["DISCORD_WEBHOOK_URL"],
+              webhook_url,
               data=json.dumps({"embeds": [embed]}).encode("utf-8"),
               headers={"Content-Type": "application/json", "User-Agent": "BCB1-Tracker/1.0"},
           )
