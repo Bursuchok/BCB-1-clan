@@ -5,28 +5,28 @@
       "nickname": "BURSUK_V_TANKE",
       "start_day_key": "2027-01-01",
       "last_tick_day_key": "2027-01-01",
-      "remaining_days": 10,
-      "initial_days": 10,
-      "reason": "(необов'язково): test",
-      "start_battles": 9575,
-      "start_damage_dealt": 14590545,
+      "remaining_days": 340,
+      "initial_days": 340,
+      "reason": "(необов'язково): ТЕСТ",
+      "start_battles": 9576,
+      "start_damage_dealt": 14591103,
       "start_winrate": 53.49,
-      "start_ts": 1798828740,
+      "start_ts": 1798832508,
       "last_battle_ts_seen": 1798831232,
-      "message_id": "1588627622147915808",
-      "message_url": "https://discord.com/channels/1452973930469134438/1461720836603117859/1588627622147915808",
-      "status": "cancelled_by_battle",
-      "term_field_found": true,
-      "cancelled_at": "2027-01-01"
+      "message_id": "1588643427745009665",
+      "message_url": "https://discord.com/channels/1452973930469134438/1461720836603117859/1588643427745009665",
+      "status": "active",
+      "term_field_found": true
     }
   },
   "replied_messages": {},
-  "board_message_id": "1588639885718327307",
+  "board_message_id": "1588643732402602055",
   "completed_notices": {},
   "processed_messages": {
     "1588627622147915808": "6fe7b9466f04aae9",
     "1588632161450201434": "4e1687342e78c732",
     "1588634600874446851": "b888bfefe4a2fda9",
-    "1588635732241551542": "acb35ad44159197e"
+    "1588635732241551542": "acb35ad44159197e",
+    "1588643427745009665": "6b84692910634693"
   }
 }
