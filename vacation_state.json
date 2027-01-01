@@ -1,7 +1,28 @@
 {
-  "vacations": {},
+  "vacations": {
+    "596200158": {
+      "account_id": "596200158",
+      "nickname": "BURSUK_V_TANKE",
+      "start_day_key": "2027-01-01",
+      "last_tick_day_key": "2027-01-01",
+      "remaining_days": 10,
+      "initial_days": 10,
+      "reason": "(необов'язково): test",
+      "start_battles": 9575,
+      "start_damage_dealt": 14590545,
+      "start_winrate": 53.49,
+      "start_ts": 1798828740,
+      "last_battle_ts_seen": 1798823481,
+      "message_id": "1588627622147915808",
+      "message_url": "https://discord.com/channels/1452973930469134438/1461720836603117859/1588627622147915808",
+      "status": "active",
+      "term_field_found": true
+    }
+  },
   "replied_messages": {},
-  "board_message_id": "1588626869564215297",
+  "board_message_id": "1588627744130863125",
   "completed_notices": {},
-  "processed_messages": {}
+  "processed_messages": {
+    "1588627622147915808": "6fe7b9466f04aae9"
+  }
 }
