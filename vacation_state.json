@@ -12,15 +12,16 @@
       "start_damage_dealt": 14590545,
       "start_winrate": 53.49,
       "start_ts": 1798828740,
-      "last_battle_ts_seen": 1798823481,
+      "last_battle_ts_seen": 1798831232,
       "message_id": "1588627622147915808",
       "message_url": "https://discord.com/channels/1452973930469134438/1461720836603117859/1588627622147915808",
-      "status": "active",
-      "term_field_found": true
+      "status": "cancelled_by_battle",
+      "term_field_found": true,
+      "cancelled_at": "2027-01-01"
     }
   },
   "replied_messages": {},
-  "board_message_id": "1588639003555536972",
+  "board_message_id": "1588639885718327307",
   "completed_notices": {},
   "processed_messages": {
     "1588627622147915808": "6fe7b9466f04aae9",
