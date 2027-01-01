@@ -562,9 +562,11 @@
 
   <script>
     const VALID_TABS = ['weekly', 'members', 'vacation', 'leaders', 'help'];
-    const RELOAD_GUARD_KEY = 'bcb1_auto_reloaded_snapshot';
+    const PENDING_SYNC_KEY = 'bcb1_pending_sync_snapshot';
+    const RELOAD_GUARD_PREFIX = 'bcb1_reloaded_snap_';
     const POLL_INTERVAL_MS = 20000;
     const MIN_POLL_GAP_MS = 15000;
+    const MAX_PENDING_AGE_MS = 45 * 60 * 1000;
 
     let state = null;
     let vacationBoard = null;
@@ -766,6 +768,37 @@
       return `${dTs}|${vTs}`;
     }
 
+    function readPendingSync() {
+      try {
+        const raw = sessionStorage.getItem(PENDING_SYNC_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.baseline !== 'string') return null;
+        if (Date.now() - Number(parsed.startedAt || 0) > MAX_PENDING_AGE_MS) {
+          sessionStorage.removeItem(PENDING_SYNC_KEY);
+          return null;
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setPendingSync(baseline) {
+      try {
+        sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify({
+          baseline: String(baseline || ''),
+          startedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function clearPendingSync() {
+      try {
+        sessionStorage.removeItem(PENDING_SYNC_KEY);
+      } catch (_) {}
+    }
+
     async function pollForFreshSnapshot() {
       if (!waitingForSync || pollInFlight || document.hidden) return;
       const now = Date.now();
@@ -784,10 +817,12 @@
         const freshSnap = buildSnapshot(freshData, freshVac);
 
         if (freshSnap && freshSnap !== baselineSnapshot) {
-          const alreadyReloaded = sessionStorage.getItem(RELOAD_GUARD_KEY) === freshSnap;
+          const guardKey = RELOAD_GUARD_PREFIX + freshSnap;
+          const alreadyReloaded = sessionStorage.getItem(guardKey) === '1';
+          clearPendingSync();
+          waitingForSync = false;
           if (!alreadyReloaded) {
-            sessionStorage.setItem(RELOAD_GUARD_KEY, freshSnap);
-            waitingForSync = false;
+            sessionStorage.setItem(guardKey, '1');
             window.location.reload();
           }
         }
@@ -801,13 +836,15 @@
       const rem = computeSlotRemainingSec();
       const el = document.getElementById('countdown-timer');
       if (rem <= 0) {
-        waitingForSync = true;
+        if (!waitingForSync) {
+          waitingForSync = true;
+          setPendingSync(baselineSnapshot);
+        }
         el.textContent = '00:00:00';
         pollForFreshSnapshot();
         return;
       }
       if (waitingForSync) {
-        // Тримаємо нулі, поки не прийде свіжий зріз даних і не перезавантажиться сторінка
         el.textContent = '00:00:00';
         pollForFreshSnapshot();
         return;
@@ -904,8 +941,17 @@
         state = await dRes.json();
         if (vRes && vRes.ok) vacationBoard = await vRes.json();
 
-        baselineSnapshot = buildSnapshot(state, vacationBoard);
-        waitingForSync = false;
+        const currentSnap = buildSnapshot(state, vacationBoard);
+        const pending = readPendingSync();
+
+        if (pending && pending.baseline && currentSnap === pending.baseline) {
+          baselineSnapshot = pending.baseline;
+          waitingForSync = true;
+        } else {
+          baselineSnapshot = currentSnap;
+          waitingForSync = false;
+          clearPendingSync();
+        }
 
         const period = state.current_week?.period || 'Поточний тиждень';
         const updated = state.updated_at || '—';
