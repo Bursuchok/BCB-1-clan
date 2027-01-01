@@ -17,7 +17,7 @@ except Exception:
 DISCORD_API = "https://discord.com/api/v10"
 STATE_PATH = "vacation_state.json"
 BOARD_JSON_PATH = "vacation_board.json"
-DEFAULT_DASHBOARD_URL = "https://bcb-1-clan.github.io/"
+DEFAULT_DASHBOARD_URL = "https://bursuchok.github.io/BCB-1-clan/"
 
 MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено автоматично."
 DUPLICATE_DELETE_DELAY_SECONDS = 60
