@@ -19,6 +19,7 @@ STATE_PATH = "vacation_state.json"
 BOARD_JSON_PATH = "vacation_board.json"
 
 MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено автоматично."
+DUPLICATE_DELETE_DELAY_SECONDS = 60
 
 TERM_LABEL_PATTERN = (
     r"(?:"
@@ -93,6 +94,23 @@ def norm_nick(value: str) -> str:
     s = re.sub(r"\([^)]*\)", "", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def find_active_vacation(vacations: dict, aid: str, claimed_nick: str) -> tuple[str | None, dict | None]:
+    existing = vacations.get(aid)
+    if isinstance(existing, dict) and existing.get("status") == "active":
+        return aid, existing
+
+    target = norm_nick(claimed_nick)
+    if not target:
+        return None, None
+
+    for k, v in vacations.items():
+        if not isinstance(v, dict) or v.get("status") != "active":
+            continue
+        if norm_nick(v.get("nickname", "")) == target:
+            return str(k), v
+    return None, None
 
 
 def extract_number_only(val: str) -> tuple[int | None, str]:
@@ -391,6 +409,7 @@ def main():
     messages.sort(key=lambda m: int(m.get("id", "0") or 0))
 
     invalid_reports = []
+    duplicate_reports = []
     approved_count = 0
 
     for msg in messages:
@@ -444,9 +463,29 @@ def main():
             continue
 
         aid = str(matched.get("account_id"))
-        existing = vacations.get(aid)
-        if existing and existing.get("status") == "active" and str(existing.get("message_id")) != msg_id:
-            processed[msg_id] = content_hash
+        actual_nick = matched.get("nickname") or claimed_nick
+        _, existing = find_active_vacation(vacations, aid, actual_nick)
+        if existing is not None and str(existing.get("message_id")) != msg_id:
+            rem_days = int(existing.get("remaining_days", 0) or 0)
+            dup_key = f"{content_hash}:{rem_days}"
+            duplicate_reports.append(
+                f"• **{actual_nick}** — повторна заявка під час активної відпустки (`{rem_days}` дн.)"
+            )
+            if replied.get(msg_id) != dup_key:
+                dup_text = (
+                    f"ℹ️ У гравця **{actual_nick}** уже є активна відпустка "
+                    f"(залишилось `{rem_days}` дн.). Нову заявку не накладено — термін виходу можна "
+                    f"переглянути на сайті у вкладці **🏖️ У відпустці**. "
+                    f"Повторну заявку та це повідомлення буде видалено за 1 хвилину."
+                )
+                reply_id = send_reply(vac_channel_id, msg_id, bot_token, dup_text)
+                if reply_id:
+                    replied[msg_id] = dup_key
+                    time.sleep(DUPLICATE_DELETE_DELAY_SECONDS)
+                    delete_message(vac_channel_id, reply_id, bot_token)
+                    delete_message(vac_channel_id, msg_id, bot_token)
+                    processed[msg_id] = content_hash
+                    replied.pop(msg_id, None)
             continue
 
         battles_now, dmg_now, winrate_now, last_battle_ts = extract_player_metrics(matched)
@@ -454,7 +493,7 @@ def main():
 
         vacations[aid] = {
             "account_id": aid,
-            "nickname": matched.get("nickname"),
+            "nickname": actual_nick,
             "start_day_key": today_key,
             "last_tick_day_key": today_key,
             "remaining_days": days,
@@ -614,6 +653,7 @@ def main():
             {"name": f"🏖️ У відпустці ({len(active_vac_lines)})", "value": ("\n".join(active_vac_lines) or "Немає.")[:1024], "inline": False},
             {"name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})", "value": ("\n".join(cancelled_lines) or "Немає.")[:1024], "inline": False},
             {"name": f"⏳ Вийшли з відпустки (0 дн., {len(expired_lines)})", "value": ("\n".join(expired_lines) or "Немає.")[:1024], "inline": False},
+            {"name": f"🔁 Повторні заявки під час відпустки ({len(duplicate_reports)})", "value": ("\n".join(duplicate_reports[:10]) or "Немає.")[:1024], "inline": False},
             {"name": f"⚠️ Помилкові / неповні заявки ({len(invalid_reports)})", "value": ("\n".join(invalid_reports[:10]) or "Немає.")[:1024], "inline": False},
         ],
         "footer": {"text": f"Дані з data.json: {data.get('updated_at', '—')} · Схвалено: {approved_count}"},
@@ -623,3 +663,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+```[cite: 2]
