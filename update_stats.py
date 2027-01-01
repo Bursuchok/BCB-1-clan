@@ -94,12 +94,13 @@ def main():
     baseline = old_data.get("week_baseline", {"monday_key": "", "snapshots": {}})
     prev_monday_key = baseline.get("monday_key", "")
     prev_snapshots = baseline.get("snapshots", {})
+    last_check_battles = old_data.get("last_check_battles", {})
     last_week = old_data.get("last_week", {"period": "", "players": []})
     last_week_winner = old_data.get("last_week_winner", None)
     leaders_map = old_data.get("leaders", {})
     best_week = old_data.get("best_week", None)
     title_cycle = old_data.get("title_cycle", {"week_key": monday_key, "awarded_ids": []})
-    title_meta = old_data.get("title_meta", {"holder_id": "", "holder_nick": "", "awarded_at": ""})
+    title_meta = old_data.get("title_meta") or {"holder_id": "", "holder_nick": "", "awarded_at": ""}
 
     clan_search = fetch_json(f"{API_BASE}/clans/list/?application_id={APP_ID}&search={CLAN_TAG}")
     clan = next(
@@ -177,6 +178,7 @@ def main():
 
     current_players = []
     members_list = []
+    next_check_battles = {}
 
     for aid in member_ids:
         info = stats_map.get(aid)
@@ -185,11 +187,15 @@ def main():
         meta = members_raw.get(aid, {})
         all_s = info.get("statistics", {}).get("all", {})
 
-        battles = all_s.get("battles", 0)
-        wins = all_s.get("wins", 0)
-        dmg = all_s.get("damage_dealt", 0)
-        survived = all_s.get("survived_battles", 0)
+        battles = int(all_s.get("battles", 0) or 0)
+        wins = int(all_s.get("wins", 0) or 0)
+        dmg = int(all_s.get("damage_dealt", 0) or 0)
+        survived = int(all_s.get("survived_battles", 0) or 0)
         nick = info.get("nickname", aid)
+
+        prev_seen = last_check_battles.get(aid)
+        check_delta = max(0, battles - int(prev_seen)) if prev_seen is not None else 0
+        next_check_battles[aid] = battles
 
         raw_role = (meta.get("role") or "").lower()
         api_role = meta.get("role_i18n") or meta.get("role", "")
@@ -218,9 +224,9 @@ def main():
         afk_tracker[aid] = tr
 
         base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
-        w_battles = max(0, battles - base.get("battles", battles))
-        w_wins = max(0, wins - base.get("wins", wins))
-        w_dmg = dmg - base.get("damage_dealt", dmg)
+        w_battles = max(0, battles - int(base.get("battles", battles)))
+        w_wins = max(0, wins - int(base.get("wins", wins)))
+        w_dmg = dmg - int(base.get("damage_dealt", dmg))
 
         week_afk = tr.get("week_afk_days", 0)
         total_afk = tr.get("total_afk_days", 0)
@@ -231,6 +237,7 @@ def main():
             "role": role,
             "role_key": role_key,
             "battles": battles,
+            "check_delta_battles": check_delta,
             "weekly_battles": w_battles,
             "weekly_wins": w_wins,
             "weekly_dmg": w_dmg,
@@ -244,6 +251,7 @@ def main():
             "role": role,
             "role_key": role_key,
             "battles": battles,
+            "check_delta_battles": check_delta,
             "winrate": round((wins / battles * 100) if battles > 0 else 0.0, 2),
             "avg_dmg": round(dmg / battles) if battles > 0 else 0,
             "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
@@ -282,8 +290,9 @@ def main():
 
     output = {
         "updated_at": now_local.strftime("%Y-%m-%d %H:%M (Kyiv)"),
-        "update_interval_hours": 3,
+        "update_interval_hours": 1,
         "custom_roles": custom_roles,
+        "last_check_battles": next_check_battles,
         "afk_tracker": afk_tracker,
         "week_baseline": {
             "monday_key": monday_key,
