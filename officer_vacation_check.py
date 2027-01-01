@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 KYIV_TZ = timezone(timedelta(hours=2))
 DISCORD_API = "https://discord.com/api/v10"
 STATE_PATH = "vacation_state.json"
+BOARD_JSON_PATH = "vacation_board.json"
 
 MSG_APPROVED_TEMP = "Вашу заявку схвалено, гарного відпочинку! Заявку буде видалено через 1 хвилину."
 DELETE_DELAY_SECONDS = 60
@@ -48,7 +49,7 @@ def discord_request(
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-Duty-Badger/3.6",
+        "User-Agent": "BCB1-Duty-Badger/3.7",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -236,13 +237,47 @@ def save_state(path: str, state: dict):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
+def save_public_vacation_board(
+    path: str,
+    active_entries: list[dict],
+    completed_entries: list[dict],
+    updated_at_str: str,
+):
+    payload = {
+        "updated_at": updated_at_str,
+        "active_count": len(active_entries),
+        "completed_count": len(completed_entries),
+        "active": [
+            {
+                "account_id": str(item.get("account_id", "")),
+                "nickname": item.get("nickname", "—"),
+                "remaining_days": int(item.get("remaining_days", 0) or 0),
+                "initial_days": int(item.get("initial_days", item.get("remaining_days", 0)) or 0),
+                "reason": (item.get("reason") or "").strip(),
+            }
+            for item in active_entries
+        ],
+        "completed": [
+            {
+                "account_id": str(item.get("account_id", "")),
+                "nickname": item.get("nickname", "—"),
+                "status": "completed",
+                "message": "Ваша відпустка офіційно завершена.",
+            }
+            for item in completed_entries
+        ],
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
 def send_webhook(webhook_url: str, embed: dict):
     req = urllib.request.Request(
         webhook_url,
         data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "BCB1-Duty-Badger/3.6",
+            "User-Agent": "BCB1-Duty-Badger/3.7",
         },
         method="POST",
     )
@@ -481,7 +516,6 @@ def main():
         start_winrate = float(vac.get("start_winrate", winrate_now) or 0.0)
         start_ts = int(vac.get("start_ts", 0) or 0)
 
-        # Фіксуємо базові метрики для старих записів без цих полів, щоб не було хибних зсувів
         if "start_damage_dealt" not in vac:
             vac["start_damage_dealt"] = dmg_now
             start_dmg = dmg_now
@@ -534,10 +568,12 @@ def main():
         active_vacation_ids.add(aid)
         nick_actual = mem.get("nickname", aid)
         vac["nickname"] = nick_actual
+        init_days = int(vac.get("initial_days", rem) or rem)
         active_vac_entries.append({
             "account_id": aid,
             "nickname": nick_actual,
             "remaining_days": rem,
+            "initial_days": init_days,
             "reason": vac.get("reason", ""),
         })
 
@@ -590,6 +626,12 @@ def main():
         state["replied_messages"] = replied
 
     save_state(STATE_PATH, state)
+    save_public_vacation_board(
+        BOARD_JSON_PATH,
+        active_vac_entries,
+        completed_entries,
+        data.get("updated_at", now_kyiv.strftime("%Y-%m-%d %H:%M (Kyiv)")),
+    )
 
     embed = {
         "title": f"🦡 Діжурний Бурсук — звіт [BCB-1] ({data.get('current_week', {}).get('period', '—')})",
