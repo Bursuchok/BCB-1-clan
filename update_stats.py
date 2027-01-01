@@ -3,11 +3,23 @@ import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+try:
+    from zoneinfo import ZoneInfo
+    KYIV_TZ = ZoneInfo("Europe/Kyiv")
+except Exception:
+    KYIV_TZ = timezone(timedelta(hours=2))
+
 APP_ID = os.environ.get("WG_APP_ID", "")
 REALM = (os.environ.get("WG_API_REALM") or "eu").strip().lower()
 CLAN_TAG = "BCB-1"
 API_BASE = f"https://api.wotblitz.{REALM}/wotb"
-KYIV_TZ = timezone(timedelta(hours=2))
+
+
+def atomic_write_json(path: str, payload: dict):
+    tmp_path = f"{path}.tmp.{os.getpid()}"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
 
 
 def fetch_json(url):
@@ -133,10 +145,7 @@ def main():
         prev_players = prev_current.get("players", [])
         if prev_players:
             prev_period = prev_current.get("period", prev_monday_key)
-            last_week = {
-                "period": prev_period,
-                "players": prev_players,
-            }
+            last_week = {"period": prev_period, "players": prev_players}
             top_player = max(prev_players, key=lambda x: x.get("weekly_battles", 0))
             if top_player.get("weekly_battles", 0) > 0:
                 entry = award_title_once_per_week(
@@ -165,8 +174,8 @@ def main():
         for _, tr in afk_tracker.items():
             tr["week_afk_days"] = 0
 
-    if not prev_snapshots:
-        for aid in member_ids:
+    for aid in member_ids:
+        if aid not in prev_snapshots:
             info = stats_map.get(aid)
             if not info:
                 continue
@@ -215,13 +224,12 @@ def main():
                 "week_afk_days": 0,
                 "total_afk_days": 0,
             }
-        else:
-            if tr.get("last_day_key") != today_key:
-                if battles <= tr.get("last_battles_seen", battles):
-                    tr["week_afk_days"] = tr.get("week_afk_days", 0) + 1
-                    tr["total_afk_days"] = tr.get("total_afk_days", 0) + 1
-                tr["last_battles_seen"] = battles
-                tr["last_day_key"] = today_key
+        elif tr.get("last_day_key") != today_key:
+            if battles <= tr.get("last_battles_seen", battles):
+                tr["week_afk_days"] = tr.get("week_afk_days", 0) + 1
+                tr["total_afk_days"] = tr.get("total_afk_days", 0) + 1
+            tr["last_battles_seen"] = battles
+            tr["last_day_key"] = today_key
         afk_tracker[aid] = tr
 
         base = prev_snapshots.get(aid, {"battles": battles, "wins": wins, "damage_dealt": dmg})
@@ -262,7 +270,7 @@ def main():
             "survival_rate": round((survived / battles * 100) if battles > 0 else 0.0, 1),
             "joined_at": meta.get("joined_at", 0),
             "last_battle_time": info.get("last_battle_time", 0),
-            "leader_wins": leaders_map.get(aid, {}).get("count", 0),
+            "leader_wins": int(leaders_map.get(aid, {}).get("count", 0) or 0),
             "week_afk_days": week_afk,
             "total_afk_days": total_afk,
         })
@@ -284,7 +292,7 @@ def main():
             }
             for m in members_list:
                 if str(m["account_id"]) == cur_id:
-                    m["leader_wins"] = entry["count"]
+                    m["leader_wins"] = int(entry.get("count", 0) or 0)
 
     live_record = build_clan_week_record(period, current_players)
     if live_record["total_score"] > 0 and (
@@ -316,8 +324,7 @@ def main():
         "members": members_list,
     }
 
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
+    atomic_write_json("data.json", output)
     print(f"Оновлено {len(members_list)} учасників. Період: {period}")
 
 
