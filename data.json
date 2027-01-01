@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 20:27 (Kyiv)",
+  "updated_at": "2027-01-01 20:35 (Kyiv)",
   "update_interval_hours": 1,
   "custom_roles": {
     "leader": "Лідер",
@@ -416,7 +416,7 @@
         "battles": 14230,
         "wins": 7710,
         "damage_dealt": 18136920,
-        "check_delta_battles": 3,
+        "check_delta_battles": 0,
         "weekly_battles": 13,
         "weekly_wins": 7,
         "weekly_dmg": 23140,
@@ -941,7 +941,7 @@
       "battles": 14230,
       "wins": 7710,
       "damage_dealt": 18136920,
-      "check_delta_battles": 3,
+      "check_delta_battles": 0,
       "winrate": 54.18,
       "avg_dmg": 1275,
       "survival_rate": 41.1,
