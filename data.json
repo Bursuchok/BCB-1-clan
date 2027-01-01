@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 14:35 (Kyiv)",
+  "updated_at": "2027-01-01 15:50 (Kyiv)",
   "update_interval_hours": 3,
   "custom_roles": {
     "leader": "Лідер",
@@ -180,6 +180,12 @@
       "last_battles_seen": 10016,
       "week_afk_days": 0,
       "total_afk_days": 0
+    },
+    "620208266": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 4748,
+      "week_afk_days": 0,
+      "total_afk_days": 0
     }
   },
   "week_baseline": {
@@ -336,6 +342,18 @@
     "period": "28.12 – 04.01.2027",
     "players": [
       {
+        "account_id": "596200158",
+        "nickname": "BURSUK_V_TANKE",
+        "role": "commander",
+        "role_key": "commander",
+        "battles": 9574,
+        "weekly_battles": 14,
+        "weekly_wins": 8,
+        "weekly_dmg": 22904,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
         "account_id": "544298549",
         "nickname": "hrenzinkas",
         "role": "private",
@@ -352,10 +370,10 @@
         "nickname": "Anbrem22",
         "role": "private",
         "role_key": "private",
-        "battles": 1133,
-        "weekly_battles": 5,
+        "battles": 1134,
+        "weekly_battles": 6,
         "weekly_wins": 4,
-        "weekly_dmg": 9560,
+        "weekly_dmg": 10131,
         "week_afk_days": 0,
         "total_afk_days": 0
       },
@@ -413,6 +431,18 @@
         "role": "private",
         "role_key": "private",
         "battles": 1535,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "620208266",
+        "nickname": "SmaiLLL_3",
+        "role": "private",
+        "role_key": "private",
+        "battles": 4748,
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
@@ -600,18 +630,6 @@
         "total_afk_days": 0
       },
       {
-        "account_id": "596200158",
-        "nickname": "BURSUK_V_TANKE",
-        "role": "commander",
-        "role_key": "commander",
-        "battles": 9560,
-        "weekly_battles": 0,
-        "weekly_wins": 0,
-        "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
-      },
-      {
         "account_id": "724982117",
         "nickname": "pw_wq83",
         "role": "private",
@@ -692,21 +710,22 @@
   "last_week_winner": null,
   "best_week": {
     "period": "28.12 – 04.01.2027",
-    "players_count": 3,
-    "total_score": 17619,
-    "weekly_battles": 15,
-    "best_player": "hrenzinkas"
+    "players_count": 4,
+    "total_score": 41117,
+    "weekly_battles": 30,
+    "best_player": "BURSUK_V_TANKE"
   },
   "title_cycle": {
     "week_key": "2026-12-28",
     "awarded_ids": [
       "544298549",
-      "591341254"
+      "591341254",
+      "596200158"
     ]
   },
   "title_meta": {
-    "holder_id": "544298549",
-    "holder_nick": "hrenzinkas",
+    "holder_id": "596200158",
+    "holder_nick": "BURSUK_V_TANKE",
     "awarded_at": "2027-01-01"
   },
   "leaders": {
@@ -717,6 +736,11 @@
     },
     "544298549": {
       "nickname": "hrenzinkas",
+      "count": 1,
+      "awarded_at": "2027-01-01"
+    },
+    "596200158": {
+      "nickname": "BURSUK_V_TANKE",
       "count": 1,
       "awarded_at": "2027-01-01"
     }
@@ -817,13 +841,13 @@
       "nickname": "BURSUK_V_TANKE",
       "role": "commander",
       "role_key": "commander",
-      "battles": 9560,
-      "winrate": 53.48,
+      "battles": 9574,
+      "winrate": 53.49,
       "avg_dmg": 1524,
       "survival_rate": 37.8,
       "joined_at": 1768320276,
-      "last_battle_time": 1798801519,
-      "leader_wins": 0,
+      "last_battle_time": 1798811137,
+      "leader_wins": 1,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
@@ -853,6 +877,21 @@
       "survival_rate": 25.4,
       "joined_at": 1768469560,
       "last_battle_time": 1774787468,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "620208266",
+      "nickname": "SmaiLLL_3",
+      "role": "private",
+      "role_key": "private",
+      "battles": 4748,
+      "winrate": 57.37,
+      "avg_dmg": 1880,
+      "survival_rate": 40.9,
+      "joined_at": 1798808522,
+      "last_battle_time": 1798810655,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
@@ -952,12 +991,12 @@
       "nickname": "Anbrem22",
       "role": "private",
       "role_key": "private",
-      "battles": 1133,
-      "winrate": 49.51,
+      "battles": 1134,
+      "winrate": 49.47,
       "avg_dmg": 979,
-      "survival_rate": 31.8,
+      "survival_rate": 31.7,
       "joined_at": 1798626070,
-      "last_battle_time": 1798806705,
+      "last_battle_time": 1798807003,
       "leader_wins": 1,
       "week_afk_days": 0,
       "total_afk_days": 0
