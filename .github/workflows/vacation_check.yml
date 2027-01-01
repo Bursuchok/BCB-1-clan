@@ -1,4 +1,43 @@
-{
-  "vacations": {},
-  "replied_messages": {}
-}
+name: Vacation Checker
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: vacation-checker
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check-vacations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vacation check
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          VACATION_CHANNEL_ID: ${{ secrets.VACATION_CHANNEL_ID }}
+          OFFICER_VACATION_WEBHOOK_URL: ${{ secrets.OFFICER_VACATION_WEBHOOK_URL }}
+        run: python officer_vacation_check.py
+
+      - name: Commit updated vacation state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add vacation_state.json
+          if ! git diff --quiet && ! git diff --staged --quiet; then
+            git commit -m "Update vacation state"
+            git push
+          fi
