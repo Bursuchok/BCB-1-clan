@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 14:07 (Kyiv)",
+  "updated_at": "2027-01-01 14:21 (Kyiv)",
   "update_interval_hours": 3,
   "custom_roles": {
     "leader": "Лідер",
@@ -7,102 +7,682 @@
     "private": "Солдат"
   },
   "afk_tracker": {
-    "596052736": { "last_day_key": "2027-01-01", "last_battles_seen": 14217, "week_afk_days": 0, "total_afk_days": 0 },
-    "602107394": { "last_day_key": "2027-01-01", "last_battles_seen": 3272, "week_afk_days": 0, "total_afk_days": 0 },
-    "686781059": { "last_day_key": "2027-01-01", "last_battles_seen": 271, "week_afk_days": 0, "total_afk_days": 0 },
-    "670901639": { "last_day_key": "2027-01-01", "last_battles_seen": 1535, "week_afk_days": 0, "total_afk_days": 0 },
-    "562394510": { "last_day_key": "2027-01-01", "last_battles_seen": 7932, "week_afk_days": 0, "total_afk_days": 0 },
-    "604675349": { "last_day_key": "2027-01-01", "last_battles_seen": 586, "week_afk_days": 0, "total_afk_days": 0 },
-    "562754723": { "last_day_key": "2027-01-01", "last_battles_seen": 25504, "week_afk_days": 0, "total_afk_days": 0 },
-    "671015079": { "last_day_key": "2027-01-01", "last_battles_seen": 50, "week_afk_days": 0, "total_afk_days": 0 },
-    "700292295": { "last_day_key": "2027-01-01", "last_battles_seen": 2765, "week_afk_days": 0, "total_afk_days": 0 },
-    "570336559": { "last_day_key": "2027-01-01", "last_battles_seen": 8045, "week_afk_days": 0, "total_afk_days": 0 },
-    "544298549": { "last_day_key": "2027-01-01", "last_battles_seen": 21374, "week_afk_days": 0, "total_afk_days": 0 },
-    "600287678": { "last_day_key": "2027-01-01", "last_battles_seen": 14806, "week_afk_days": 0, "total_afk_days": 0 },
-    "657765813": { "last_day_key": "2027-01-01", "last_battles_seen": 1012, "week_afk_days": 0, "total_afk_days": 0 },
-    "676576196": { "last_day_key": "2027-01-01", "last_battles_seen": 3081, "week_afk_days": 0, "total_afk_days": 0 },
-    "591341254": { "last_day_key": "2027-01-01", "last_battles_seen": 1128, "week_afk_days": 0, "total_afk_days": 0 },
-    "739903815": { "last_day_key": "2027-01-01", "last_battles_seen": 574, "week_afk_days": 0, "total_afk_days": 0 },
-    "684940361": { "last_day_key": "2027-01-01", "last_battles_seen": 340, "week_afk_days": 0, "total_afk_days": 0 },
-    "681643723": { "last_day_key": "2027-01-01", "last_battles_seen": 982, "week_afk_days": 0, "total_afk_days": 0 },
-    "749942605": { "last_day_key": "2027-01-01", "last_battles_seen": 94, "week_afk_days": 0, "total_afk_days": 0 },
-    "600696659": { "last_day_key": "2027-01-01", "last_battles_seen": 1894, "week_afk_days": 0, "total_afk_days": 0 },
-    "716994139": { "last_day_key": "2027-01-01", "last_battles_seen": 443, "week_afk_days": 0, "total_afk_days": 0 },
-    "596200158": { "last_day_key": "2027-01-01", "last_battles_seen": 9560, "week_afk_days": 0, "total_afk_days": 0 },
-    "724982117": { "last_day_key": "2027-01-01", "last_battles_seen": 220, "week_afk_days": 0, "total_afk_days": 0 },
-    "726446951": { "last_day_key": "2027-01-01", "last_battles_seen": 294, "week_afk_days": 0, "total_afk_days": 0 },
-    "602592748": { "last_day_key": "2027-01-01", "last_battles_seen": 1522, "week_afk_days": 0, "total_afk_days": 0 },
-    "744460656": { "last_day_key": "2027-01-01", "last_battles_seen": 629, "week_afk_days": 0, "total_afk_days": 0 },
-    "552826865": { "last_day_key": "2027-01-01", "last_battles_seen": 11676, "week_afk_days": 0, "total_afk_days": 0 },
-    "596215794": { "last_day_key": "2027-01-01", "last_battles_seen": 126, "week_afk_days": 0, "total_afk_days": 0 },
-    "618772725": { "last_day_key": "2027-01-01", "last_battles_seen": 10016, "week_afk_days": 0, "total_afk_days": 0 }
+    "596052736": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 14217,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "602107394": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 3272,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "686781059": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 271,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "670901639": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 1535,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "562394510": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 7932,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "604675349": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 586,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "562754723": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 25504,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "671015079": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 50,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "700292295": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 2765,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "570336559": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 8045,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "544298549": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 21374,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "600287678": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 14806,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "657765813": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 1012,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "676576196": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 3081,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "591341254": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 1128,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "739903815": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 574,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "684940361": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 340,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "681643723": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 982,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "749942605": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 94,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "600696659": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 1894,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "716994139": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 443,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "596200158": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 9560,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "724982117": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 220,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "726446951": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 294,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "602592748": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 1522,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "744460656": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 629,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "552826865": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 11676,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "596215794": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 126,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    "618772725": {
+      "last_day_key": "2027-01-01",
+      "last_battles_seen": 10016,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    }
   },
   "week_baseline": {
     "monday_key": "2026-12-28",
     "snapshots": {
-      "596052736": { "battles": 14217, "wins": 7703, "damage_dealt": 18113780 },
-      "602107394": { "battles": 3272, "wins": 1535, "damage_dealt": 3070255 },
-      "686781059": { "battles": 271, "wins": 143, "damage_dealt": 263421 },
-      "670901639": { "battles": 1535, "wins": 707, "damage_dealt": 1666336 },
-      "562394510": { "battles": 7932, "wins": 3716, "damage_dealt": 6891470 },
-      "604675349": { "battles": 586, "wins": 304, "damage_dealt": 697427 },
-      "562754723": { "battles": 25504, "wins": 11534, "damage_dealt": 21750687 },
-      "671015079": { "battles": 50, "wins": 38, "damage_dealt": 47621 },
-      "700292295": { "battles": 2765, "wins": 1412, "damage_dealt": 4437713 },
-      "570336559": { "battles": 8045, "wins": 3597, "damage_dealt": 6243737 },
-      "544298549": { "battles": 21374, "wins": 9780, "damage_dealt": 17077247 },
-      "600287678": { "battles": 14806, "wins": 6862, "damage_dealt": 13166310 },
-      "657765813": { "battles": 1012, "wins": 440, "damage_dealt": 731751 },
-      "676576196": { "battles": 3081, "wins": 1480, "damage_dealt": 2732443 },
-      "591341254": { "battles": 1128, "wins": 557, "damage_dealt": 1099643 },
-      "739903815": { "battles": 574, "wins": 255, "damage_dealt": 425916 },
-      "684940361": { "battles": 340, "wins": 191, "damage_dealt": 585879 },
-      "681643723": { "battles": 982, "wins": 546, "damage_dealt": 1290209 },
-      "749942605": { "battles": 94, "wins": 54, "damage_dealt": 82300 },
-      "600696659": { "battles": 1894, "wins": 946, "damage_dealt": 1943925 },
-      "716994139": { "battles": 443, "wins": 237, "damage_dealt": 425903 },
-      "596200158": { "battles": 9560, "wins": 5113, "damage_dealt": 14567241 },
-      "724982117": { "battles": 220, "wins": 119, "damage_dealt": 342439 },
-      "726446951": { "battles": 294, "wins": 165, "damage_dealt": 445447 },
-      "602592748": { "battles": 1522, "wins": 707, "damage_dealt": 1360528 },
-      "744460656": { "battles": 629, "wins": 317, "damage_dealt": 678325 },
-      "552826865": { "battles": 11676, "wins": 5891, "damage_dealt": 16256827 },
-      "596215794": { "battles": 126, "wins": 63, "damage_dealt": 96389 },
-      "618772725": { "battles": 10016, "wins": 4739, "damage_dealt": 8513178 }
+      "596052736": {
+        "battles": 14217,
+        "wins": 7703,
+        "damage_dealt": 18113780
+      },
+      "602107394": {
+        "battles": 3272,
+        "wins": 1535,
+        "damage_dealt": 3070255
+      },
+      "686781059": {
+        "battles": 271,
+        "wins": 143,
+        "damage_dealt": 263421
+      },
+      "670901639": {
+        "battles": 1535,
+        "wins": 707,
+        "damage_dealt": 1666336
+      },
+      "562394510": {
+        "battles": 7932,
+        "wins": 3716,
+        "damage_dealt": 6891470
+      },
+      "604675349": {
+        "battles": 586,
+        "wins": 304,
+        "damage_dealt": 697427
+      },
+      "562754723": {
+        "battles": 25504,
+        "wins": 11534,
+        "damage_dealt": 21750687
+      },
+      "671015079": {
+        "battles": 50,
+        "wins": 38,
+        "damage_dealt": 47621
+      },
+      "700292295": {
+        "battles": 2765,
+        "wins": 1412,
+        "damage_dealt": 4437713
+      },
+      "570336559": {
+        "battles": 8045,
+        "wins": 3597,
+        "damage_dealt": 6243737
+      },
+      "544298549": {
+        "battles": 21374,
+        "wins": 9780,
+        "damage_dealt": 17077247
+      },
+      "600287678": {
+        "battles": 14806,
+        "wins": 6862,
+        "damage_dealt": 13166310
+      },
+      "657765813": {
+        "battles": 1012,
+        "wins": 440,
+        "damage_dealt": 731751
+      },
+      "676576196": {
+        "battles": 3081,
+        "wins": 1480,
+        "damage_dealt": 2732443
+      },
+      "591341254": {
+        "battles": 1128,
+        "wins": 557,
+        "damage_dealt": 1099643
+      },
+      "739903815": {
+        "battles": 574,
+        "wins": 255,
+        "damage_dealt": 425916
+      },
+      "684940361": {
+        "battles": 340,
+        "wins": 191,
+        "damage_dealt": 585879
+      },
+      "681643723": {
+        "battles": 982,
+        "wins": 546,
+        "damage_dealt": 1290209
+      },
+      "749942605": {
+        "battles": 94,
+        "wins": 54,
+        "damage_dealt": 82300
+      },
+      "600696659": {
+        "battles": 1894,
+        "wins": 946,
+        "damage_dealt": 1943925
+      },
+      "716994139": {
+        "battles": 443,
+        "wins": 237,
+        "damage_dealt": 425903
+      },
+      "596200158": {
+        "battles": 9560,
+        "wins": 5113,
+        "damage_dealt": 14567241
+      },
+      "724982117": {
+        "battles": 220,
+        "wins": 119,
+        "damage_dealt": 342439
+      },
+      "726446951": {
+        "battles": 294,
+        "wins": 165,
+        "damage_dealt": 445447
+      },
+      "602592748": {
+        "battles": 1522,
+        "wins": 707,
+        "damage_dealt": 1360528
+      },
+      "744460656": {
+        "battles": 629,
+        "wins": 317,
+        "damage_dealt": 678325
+      },
+      "552826865": {
+        "battles": 11676,
+        "wins": 5891,
+        "damage_dealt": 16256827
+      },
+      "596215794": {
+        "battles": 126,
+        "wins": 63,
+        "damage_dealt": 96389
+      },
+      "618772725": {
+        "battles": 10016,
+        "wins": 4739,
+        "damage_dealt": 8513178
+      }
     }
   },
   "current_week": {
     "period": "28.12 – 04.01.2027",
     "players": [
-      { "account_id": "596052736", "nickname": "Billimiligan963", "role": "Солдат", "role_key": "private", "battles": 14217, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "602107394", "nickname": "Dmitrijbondarenko1407200", "role": "Солдат", "role_key": "private", "battles": 3272, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "686781059", "nickname": "Prosto_Karina", "role": "Солдат", "role_key": "private", "battles": 271, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "670901639", "nickname": "Drakon_UA", "role": "Солдат", "role_key": "private", "battles": 1535, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "562394510", "nickname": "baybuluthan", "role": "Солдат", "role_key": "private", "battles": 7932, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "604675349", "nickname": "viktor2016luk", "role": "Солдат", "role_key": "private", "battles": 586, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "562754723", "nickname": "BlltzKrik", "role": "Солдат", "role_key": "private", "battles": 25504, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "671015079", "nickname": "miss_kiss__2022", "role": "Солдат", "role_key": "private", "battles": 50, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "700292295", "nickname": "KiLL_1481", "role": "Солдат", "role_key": "private", "battles": 2765, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "570336559", "nickname": "Tank_Ace_Arthur", "role": "Солдат", "role_key": "private", "battles": 8045, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "544298549", "nickname": "hrenzinkas", "role": "Солдат", "role_key": "private", "battles": 21374, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "600287678", "nickname": "HATTAB1903", "role": "Солдат", "role_key": "private", "battles": 14806, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "657765813", "nickname": "anton2012_23", "role": "Солдат", "role_key": "private", "battles": 1012, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "676576196", "nickname": "Marat1409_", "role": "Солдат", "role_key": "private", "battles": 3081, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "591341254", "nickname": "Anbrem22", "role": "Солдат", "role_key": "private", "battles": 1128, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "739903815", "nickname": "K1bog", "role": "Солдат", "role_key": "private", "battles": 574, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "684940361", "nickname": "MrOMaKs22", "role": "Солдат", "role_key": "private", "battles": 340, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "681643723", "nickname": "ZiGBiGZ", "role": "Солдат", "role_key": "private", "battles": 982, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "749942605", "nickname": "Wita221", "role": "Солдат", "role_key": "private", "battles": 94, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "600696659", "nickname": "Pavlo_552", "role": "Солдат", "role_key": "private", "battles": 1894, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "716994139", "nickname": "prostoviktor1234", "role": "Солдат", "role_key": "private", "battles": 443, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "596200158", "nickname": "BURSUK_V_TANKE", "role": "Солдат", "role_key": "private", "battles": 9560, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "724982117", "nickname": "pw_wq83", "role": "Солдат", "role_key": "private", "battles": 220, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "726446951", "nickname": "Player_3337887374", "role": "Солдат", "role_key": "private", "battles": 294, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "602592748", "nickname": "negretenok_22", "role": "Солдат", "role_key": "private", "battles": 1522, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "744460656", "nickname": "Veri0n1", "role": "Солдат", "role_key": "private", "battles": 629, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "552826865", "nickname": "0950484603m", "role": "Солдат", "role_key": "private", "battles": 11676, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "596215794", "nickname": "makssvitiaz", "role": "Солдат", "role_key": "private", "battles": 126, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 },
-      { "account_id": "618772725", "nickname": "__Amor_est_Dolor__", "role": "Солдат", "role_key": "private", "battles": 10016, "weekly_battles": 0, "weekly_wins": 0, "weekly_dmg": 0, "week_afk_days": 0, "total_afk_days": 0 }
+      {
+        "account_id": "591341254",
+        "nickname": "Anbrem22",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1131,
+        "weekly_battles": 3,
+        "weekly_wins": 2,
+        "weekly_dmg": 5981,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "552826865",
+        "nickname": "0950484603m",
+        "role": "private",
+        "role_key": "private",
+        "battles": 11679,
+        "weekly_battles": 3,
+        "weekly_wins": 1,
+        "weekly_dmg": 4213,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "544298549",
+        "nickname": "hrenzinkas",
+        "role": "private",
+        "role_key": "private",
+        "battles": 21376,
+        "weekly_battles": 2,
+        "weekly_wins": 1,
+        "weekly_dmg": 1200,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "596052736",
+        "nickname": "Billimiligan963",
+        "role": "private",
+        "role_key": "private",
+        "battles": 14217,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "602107394",
+        "nickname": "Dmitrijbondarenko1407200",
+        "role": "private",
+        "role_key": "private",
+        "battles": 3272,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "686781059",
+        "nickname": "Prosto_Karina",
+        "role": "private",
+        "role_key": "private",
+        "battles": 271,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "670901639",
+        "nickname": "Drakon_UA",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1535,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "562394510",
+        "nickname": "baybuluthan",
+        "role": "private",
+        "role_key": "private",
+        "battles": 7932,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "604675349",
+        "nickname": "viktor2016luk",
+        "role": "private",
+        "role_key": "private",
+        "battles": 586,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "562754723",
+        "nickname": "BlltzKrik",
+        "role": "private",
+        "role_key": "private",
+        "battles": 25504,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "671015079",
+        "nickname": "miss_kiss__2022",
+        "role": "private",
+        "role_key": "private",
+        "battles": 50,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "700292295",
+        "nickname": "KiLL_1481",
+        "role": "private",
+        "role_key": "private",
+        "battles": 2765,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "570336559",
+        "nickname": "Tank_Ace_Arthur",
+        "role": "private",
+        "role_key": "private",
+        "battles": 8045,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "600287678",
+        "nickname": "HATTAB1903",
+        "role": "private",
+        "role_key": "private",
+        "battles": 14806,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "657765813",
+        "nickname": "anton2012_23",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1012,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "676576196",
+        "nickname": "Marat1409_",
+        "role": "private",
+        "role_key": "private",
+        "battles": 3081,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "739903815",
+        "nickname": "K1bog",
+        "role": "private",
+        "role_key": "private",
+        "battles": 574,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "684940361",
+        "nickname": "MrOMaKs22",
+        "role": "private",
+        "role_key": "private",
+        "battles": 340,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "681643723",
+        "nickname": "ZiGBiGZ",
+        "role": "private",
+        "role_key": "private",
+        "battles": 982,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "749942605",
+        "nickname": "Wita221",
+        "role": "private",
+        "role_key": "private",
+        "battles": 94,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "600696659",
+        "nickname": "Pavlo_552",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1894,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "716994139",
+        "nickname": "prostoviktor1234",
+        "role": "private",
+        "role_key": "private",
+        "battles": 443,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "596200158",
+        "nickname": "BURSUK_V_TANKE",
+        "role": "commander",
+        "role_key": "commander",
+        "battles": 9560,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "724982117",
+        "nickname": "pw_wq83",
+        "role": "private",
+        "role_key": "private",
+        "battles": 220,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "726446951",
+        "nickname": "Player_3337887374",
+        "role": "private",
+        "role_key": "private",
+        "battles": 294,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "602592748",
+        "nickname": "negretenok_22",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1522,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "744460656",
+        "nickname": "Veri0n1",
+        "role": "private",
+        "role_key": "private",
+        "battles": 629,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "596215794",
+        "nickname": "makssvitiaz",
+        "role": "private",
+        "role_key": "private",
+        "battles": 126,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "618772725",
+        "nickname": "__Amor_est_Dolor__",
+        "role": "private",
+        "role_key": "private",
+        "battles": 10016,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      }
     ]
   },
   "last_week": {
@@ -110,42 +690,466 @@
     "players": []
   },
   "last_week_winner": null,
-  "best_week": null,
+  "best_week": {
+    "period": "28.12 – 04.01.2027",
+    "players_count": 3,
+    "total_score": 11406,
+    "weekly_battles": 8,
+    "best_player": "Anbrem22"
+  },
   "title_cycle": {
     "week_key": "2026-12-28",
-    "awarded_ids": []
+    "awarded_ids": [
+      "591341254"
+    ]
   },
-  "title_meta": {},
-  "leaders": {},
+  "title_meta": {
+    "holder_id": "591341254",
+    "holder_nick": "Anbrem22",
+    "awarded_at": "2027-01-01"
+  },
+  "leaders": {
+    "591341254": {
+      "nickname": "Anbrem22",
+      "count": 1,
+      "awarded_at": "2027-01-01"
+    }
+  },
   "members": [
-    { "account_id": "562754723", "nickname": "BlltzKrik", "role": "Солдат", "role_key": "private", "battles": 25504, "winrate": 45.22, "avg_dmg": 853, "survival_rate": 20.5, "joined_at": 1798540095, "last_battle_time": 1798803101, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "544298549", "nickname": "hrenzinkas", "role": "Солдат", "role_key": "private", "battles": 21374, "winrate": 45.76, "avg_dmg": 799, "survival_rate": 24.4, "joined_at": 1768999158, "last_battle_time": 1798488125, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "600287678", "nickname": "HATTAB1903", "role": "Солдат", "role_key": "private", "battles": 14806, "winrate": 46.35, "avg_dmg": 889, "survival_rate": 32.6, "joined_at": 1768470602, "last_battle_time": 1787748304, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "596052736", "nickname": "Billimiligan963", "role": "Солдат", "role_key": "private", "battles": 14217, "winrate": 54.18, "avg_dmg": 1274, "survival_rate": 41.1, "joined_at": 1798553996, "last_battle_time": 1798760713, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "552826865", "nickname": "0950484603m", "role": "Солдат", "role_key": "private", "battles": 11676, "winrate": 50.45, "avg_dmg": 1392, "survival_rate": 28.2, "joined_at": 1768730725, "last_battle_time": 1798804931, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "618772725", "nickname": "__Amor_est_Dolor__", "role": "Солдат", "role_key": "private", "battles": 10016, "winrate": 47.31, "avg_dmg": 850, "survival_rate": 27.8, "joined_at": 1798548946, "last_battle_time": 1795126448, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "596200158", "nickname": "BURSUK_V_TANKE", "role": "Солдат", "role_key": "private", "battles": 9560, "winrate": 53.48, "avg_dmg": 1524, "survival_rate": 37.8, "joined_at": 1768320276, "last_battle_time": 1798801519, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "570336559", "nickname": "Tank_Ace_Arthur", "role": "Солдат", "role_key": "private", "battles": 8045, "winrate": 44.71, "avg_dmg": 776, "survival_rate": 23.4, "joined_at": 1798546505, "last_battle_time": 1798780897, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "562394510", "nickname": "baybuluthan", "role": "Солдат", "role_key": "private", "battles": 7932, "winrate": 46.85, "avg_dmg": 869, "survival_rate": 25.4, "joined_at": 1768469560, "last_battle_time": 1774787468, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "602107394", "nickname": "Dmitrijbondarenko1407200", "role": "Солдат", "role_key": "private", "battles": 3272, "winrate": 46.91, "avg_dmg": 938, "survival_rate": 20.5, "joined_at": 1798550533, "last_battle_time": 1798664180, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "676576196", "nickname": "Marat1409_", "role": "Солдат", "role_key": "private", "battles": 3081, "winrate": 48.04, "avg_dmg": 887, "survival_rate": 28.1, "joined_at": 1768641298, "last_battle_time": 1768539485, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "700292295", "nickname": "KiLL_1481", "role": "Солдат", "role_key": "private", "battles": 2765, "winrate": 51.07, "avg_dmg": 1605, "survival_rate": 40.1, "joined_at": 1798568115, "last_battle_time": 1798748619, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "600696659", "nickname": "Pavlo_552", "role": "Солдат", "role_key": "private", "battles": 1894, "winrate": 49.95, "avg_dmg": 1026, "survival_rate": 29.1, "joined_at": 1768641925, "last_battle_time": 1789647732, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "670901639", "nickname": "Drakon_UA", "role": "Солдат", "role_key": "private", "battles": 1535, "winrate": 46.06, "avg_dmg": 1086, "survival_rate": 23.9, "joined_at": 1768850750, "last_battle_time": 1783638502, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "602592748", "nickname": "negretenok_22", "role": "Солдат", "role_key": "private", "battles": 1522, "winrate": 46.45, "avg_dmg": 894, "survival_rate": 28.9, "joined_at": 1768634864, "last_battle_time": 1777361902, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "591341254", "nickname": "Anbrem22", "role": "Солдат", "role_key": "private", "battles": 1128, "winrate": 49.38, "avg_dmg": 975, "survival_rate": 31.6, "joined_at": 1798626070, "last_battle_time": 1798804910, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "657765813", "nickname": "anton2012_23", "role": "Солдат", "role_key": "private", "battles": 1012, "winrate": 43.48, "avg_dmg": 723, "survival_rate": 23.4, "joined_at": 1798724582, "last_battle_time": 1798725248, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "681643723", "nickname": "ZiGBiGZ", "role": "Солдат", "role_key": "private", "battles": 982, "winrate": 55.6, "avg_dmg": 1314, "survival_rate": 35.5, "joined_at": 1798549817, "last_battle_time": 1798549464, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "744460656", "nickname": "Veri0n1", "role": "Солдат", "role_key": "private", "battles": 629, "winrate": 50.4, "avg_dmg": 1078, "survival_rate": 40.5, "joined_at": 1798561146, "last_battle_time": 1798749222, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "604675349", "nickname": "viktor2016luk", "role": "Солдат", "role_key": "private", "battles": 586, "winrate": 51.88, "avg_dmg": 1190, "survival_rate": 38.6, "joined_at": 1777359215, "last_battle_time": 1796971900, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "739903815", "nickname": "K1bog", "role": "Солдат", "role_key": "private", "battles": 574, "winrate": 44.43, "avg_dmg": 742, "survival_rate": 28.6, "joined_at": 1798634964, "last_battle_time": 1798718899, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "716994139", "nickname": "prostoviktor1234", "role": "Солдат", "role_key": "private", "battles": 443, "winrate": 53.5, "avg_dmg": 961, "survival_rate": 38.1, "joined_at": 1768766446, "last_battle_time": 1792788690, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "684940361", "nickname": "MrOMaKs22", "role": "Солдат", "role_key": "private", "battles": 340, "winrate": 56.18, "avg_dmg": 1723, "survival_rate": 34.1, "joined_at": 1798552926, "last_battle_time": 1798798436, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "726446951", "nickname": "Player_3337887374", "role": "Солдат", "role_key": "private", "battles": 294, "winrate": 56.12, "avg_dmg": 1515, "survival_rate": 40.5, "joined_at": 1798626730, "last_battle_time": 1798796777, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "686781059", "nickname": "Prosto_Karina", "role": "Солдат", "role_key": "private", "battles": 271, "winrate": 52.77, "avg_dmg": 972, "survival_rate": 30.6, "joined_at": 1798549992, "last_battle_time": 1798550322, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "724982117", "nickname": "pw_wq83", "role": "Солдат", "role_key": "private", "battles": 220, "winrate": 54.09, "avg_dmg": 1557, "survival_rate": 49.1, "joined_at": 1798559786, "last_battle_time": 1798717178, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "596215794", "nickname": "makssvitiaz", "role": "Солдат", "role_key": "private", "battles": 126, "winrate": 50.0, "avg_dmg": 765, "survival_rate": 36.5, "joined_at": 1779039298, "last_battle_time": 1796710200, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "749942605", "nickname": "Wita221", "role": "Солдат", "role_key": "private", "battles": 94, "winrate": 57.45, "avg_dmg": 876, "survival_rate": 44.7, "joined_at": 1798539685, "last_battle_time": 1798373670, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 },
-    { "account_id": "671015079", "nickname": "miss_kiss__2022", "role": "Солдат", "role_key": "private", "battles": 50, "winrate": 76.0, "avg_dmg": 952, "survival_rate": 58.0, "joined_at": 1798799782, "last_battle_time": 1798801519, "leader_wins": 0, "week_afk_days": 0, "total_afk_days": 0 }
+    {
+      "account_id": "562754723",
+      "nickname": "BlltzKrik",
+      "role": "private",
+      "role_key": "private",
+      "battles": 25504,
+      "winrate": 45.22,
+      "avg_dmg": 853,
+      "survival_rate": 20.5,
+      "joined_at": 1798540095,
+      "last_battle_time": 1798803101,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "544298549",
+      "nickname": "hrenzinkas",
+      "role": "private",
+      "role_key": "private",
+      "battles": 21376,
+      "winrate": 45.76,
+      "avg_dmg": 799,
+      "survival_rate": 24.4,
+      "joined_at": 1768999158,
+      "last_battle_time": 1798805885,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "600287678",
+      "nickname": "HATTAB1903",
+      "role": "private",
+      "role_key": "private",
+      "battles": 14806,
+      "winrate": 46.35,
+      "avg_dmg": 889,
+      "survival_rate": 32.6,
+      "joined_at": 1768470602,
+      "last_battle_time": 1787748304,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "596052736",
+      "nickname": "Billimiligan963",
+      "role": "private",
+      "role_key": "private",
+      "battles": 14217,
+      "winrate": 54.18,
+      "avg_dmg": 1274,
+      "survival_rate": 41.1,
+      "joined_at": 1798553996,
+      "last_battle_time": 1798760713,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "552826865",
+      "nickname": "0950484603m",
+      "role": "private",
+      "role_key": "private",
+      "battles": 11679,
+      "winrate": 50.45,
+      "avg_dmg": 1392,
+      "survival_rate": 28.2,
+      "joined_at": 1768730725,
+      "last_battle_time": 1798806070,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "618772725",
+      "nickname": "__Amor_est_Dolor__",
+      "role": "private",
+      "role_key": "private",
+      "battles": 10016,
+      "winrate": 47.31,
+      "avg_dmg": 850,
+      "survival_rate": 27.8,
+      "joined_at": 1798548946,
+      "last_battle_time": 1795126448,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "596200158",
+      "nickname": "BURSUK_V_TANKE",
+      "role": "commander",
+      "role_key": "commander",
+      "battles": 9560,
+      "winrate": 53.48,
+      "avg_dmg": 1524,
+      "survival_rate": 37.8,
+      "joined_at": 1768320276,
+      "last_battle_time": 1798801519,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "570336559",
+      "nickname": "Tank_Ace_Arthur",
+      "role": "private",
+      "role_key": "private",
+      "battles": 8045,
+      "winrate": 44.71,
+      "avg_dmg": 776,
+      "survival_rate": 23.4,
+      "joined_at": 1798546505,
+      "last_battle_time": 1798780897,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "562394510",
+      "nickname": "baybuluthan",
+      "role": "private",
+      "role_key": "private",
+      "battles": 7932,
+      "winrate": 46.85,
+      "avg_dmg": 869,
+      "survival_rate": 25.4,
+      "joined_at": 1768469560,
+      "last_battle_time": 1774787468,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "602107394",
+      "nickname": "Dmitrijbondarenko1407200",
+      "role": "private",
+      "role_key": "private",
+      "battles": 3272,
+      "winrate": 46.91,
+      "avg_dmg": 938,
+      "survival_rate": 20.5,
+      "joined_at": 1798550533,
+      "last_battle_time": 1798664180,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "676576196",
+      "nickname": "Marat1409_",
+      "role": "private",
+      "role_key": "private",
+      "battles": 3081,
+      "winrate": 48.04,
+      "avg_dmg": 887,
+      "survival_rate": 28.1,
+      "joined_at": 1768641298,
+      "last_battle_time": 1768539485,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "700292295",
+      "nickname": "KiLL_1481",
+      "role": "private",
+      "role_key": "private",
+      "battles": 2765,
+      "winrate": 51.07,
+      "avg_dmg": 1605,
+      "survival_rate": 40.1,
+      "joined_at": 1798568115,
+      "last_battle_time": 1798748619,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "600696659",
+      "nickname": "Pavlo_552",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1894,
+      "winrate": 49.95,
+      "avg_dmg": 1026,
+      "survival_rate": 29.1,
+      "joined_at": 1768641925,
+      "last_battle_time": 1789647732,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "670901639",
+      "nickname": "Drakon_UA",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1535,
+      "winrate": 46.06,
+      "avg_dmg": 1086,
+      "survival_rate": 23.9,
+      "joined_at": 1768850750,
+      "last_battle_time": 1783638502,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "602592748",
+      "nickname": "negretenok_22",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1522,
+      "winrate": 46.45,
+      "avg_dmg": 894,
+      "survival_rate": 28.9,
+      "joined_at": 1768634864,
+      "last_battle_time": 1777361902,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "591341254",
+      "nickname": "Anbrem22",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1131,
+      "winrate": 49.43,
+      "avg_dmg": 978,
+      "survival_rate": 31.7,
+      "joined_at": 1798626070,
+      "last_battle_time": 1798805990,
+      "leader_wins": 1,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "657765813",
+      "nickname": "anton2012_23",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1012,
+      "winrate": 43.48,
+      "avg_dmg": 723,
+      "survival_rate": 23.4,
+      "joined_at": 1798724582,
+      "last_battle_time": 1798725248,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "681643723",
+      "nickname": "ZiGBiGZ",
+      "role": "private",
+      "role_key": "private",
+      "battles": 982,
+      "winrate": 55.6,
+      "avg_dmg": 1314,
+      "survival_rate": 35.5,
+      "joined_at": 1798549817,
+      "last_battle_time": 1798549464,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "744460656",
+      "nickname": "Veri0n1",
+      "role": "private",
+      "role_key": "private",
+      "battles": 629,
+      "winrate": 50.4,
+      "avg_dmg": 1078,
+      "survival_rate": 40.5,
+      "joined_at": 1798561146,
+      "last_battle_time": 1798749222,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "604675349",
+      "nickname": "viktor2016luk",
+      "role": "private",
+      "role_key": "private",
+      "battles": 586,
+      "winrate": 51.88,
+      "avg_dmg": 1190,
+      "survival_rate": 38.6,
+      "joined_at": 1777359215,
+      "last_battle_time": 1796971900,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "739903815",
+      "nickname": "K1bog",
+      "role": "private",
+      "role_key": "private",
+      "battles": 574,
+      "winrate": 44.43,
+      "avg_dmg": 742,
+      "survival_rate": 28.6,
+      "joined_at": 1798634964,
+      "last_battle_time": 1798718899,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "716994139",
+      "nickname": "prostoviktor1234",
+      "role": "private",
+      "role_key": "private",
+      "battles": 443,
+      "winrate": 53.5,
+      "avg_dmg": 961,
+      "survival_rate": 38.1,
+      "joined_at": 1768766446,
+      "last_battle_time": 1792788690,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "684940361",
+      "nickname": "MrOMaKs22",
+      "role": "private",
+      "role_key": "private",
+      "battles": 340,
+      "winrate": 56.18,
+      "avg_dmg": 1723,
+      "survival_rate": 34.1,
+      "joined_at": 1798552926,
+      "last_battle_time": 1798798436,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "726446951",
+      "nickname": "Player_3337887374",
+      "role": "private",
+      "role_key": "private",
+      "battles": 294,
+      "winrate": 56.12,
+      "avg_dmg": 1515,
+      "survival_rate": 40.5,
+      "joined_at": 1798626730,
+      "last_battle_time": 1798796777,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "686781059",
+      "nickname": "Prosto_Karina",
+      "role": "private",
+      "role_key": "private",
+      "battles": 271,
+      "winrate": 52.77,
+      "avg_dmg": 972,
+      "survival_rate": 30.6,
+      "joined_at": 1798549992,
+      "last_battle_time": 1798550322,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "724982117",
+      "nickname": "pw_wq83",
+      "role": "private",
+      "role_key": "private",
+      "battles": 220,
+      "winrate": 54.09,
+      "avg_dmg": 1557,
+      "survival_rate": 49.1,
+      "joined_at": 1798559786,
+      "last_battle_time": 1798717178,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "596215794",
+      "nickname": "makssvitiaz",
+      "role": "private",
+      "role_key": "private",
+      "battles": 126,
+      "winrate": 50.0,
+      "avg_dmg": 765,
+      "survival_rate": 36.5,
+      "joined_at": 1779039298,
+      "last_battle_time": 1796710200,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "749942605",
+      "nickname": "Wita221",
+      "role": "private",
+      "role_key": "private",
+      "battles": 94,
+      "winrate": 57.45,
+      "avg_dmg": 876,
+      "survival_rate": 44.7,
+      "joined_at": 1798539685,
+      "last_battle_time": 1798373670,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
+      "account_id": "671015079",
+      "nickname": "miss_kiss__2022",
+      "role": "private",
+      "role_key": "private",
+      "battles": 50,
+      "winrate": 76.0,
+      "avg_dmg": 952,
+      "survival_rate": 58.0,
+      "joined_at": 1798799782,
+      "last_battle_time": 1798801519,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    }
   ]
 }
