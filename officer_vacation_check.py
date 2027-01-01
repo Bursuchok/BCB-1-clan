@@ -48,7 +48,7 @@ def discord_request(
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-Duty-Badger/3.5",
+        "User-Agent": "BCB1-Duty-Badger/3.6",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -242,7 +242,7 @@ def send_webhook(webhook_url: str, embed: dict):
         data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "BCB1-Duty-Badger/3.5",
+            "User-Agent": "BCB1-Duty-Badger/3.6",
         },
         method="POST",
     )
@@ -309,7 +309,7 @@ def refresh_vacation_board(
         "title": f"🏖️ У відпустці [BCB-1] ({len(active_entries)})",
         "description": body,
         "color": 0x38BDF8,
-        "footer": {"text": f"Оновлено: {updated_at_str} · Авто-зняття при новому бою або 0 дн."},
+        "footer": {"text": f"Оновлено: {updated_at_str} · Авто-зняття при активності або 0 дн."},
     }
 
     try:
@@ -326,6 +326,19 @@ def refresh_vacation_board(
     new_id = str(created["id"]) if isinstance(created, dict) and created.get("id") else None
     state["board_message_id"] = new_id
     purge_old_bot_boards(board_channel_id, bot_token, keep_id=new_id, limit=15)
+
+
+def extract_player_metrics(mem: dict) -> tuple[int, int, float, int]:
+    battles = int(mem.get("battles", 0) or 0)
+    winrate = float(mem.get("winrate", 0.0) or 0.0)
+    avg_dmg = float(mem.get("avg_dmg", 0.0) or 0.0)
+    last_battle_ts = int(mem.get("last_battle_time", 0) or 0)
+
+    if "damage_dealt" in mem and mem.get("damage_dealt") is not None:
+        dmg_total = int(mem.get("damage_dealt", 0) or 0)
+    else:
+        dmg_total = int(round(avg_dmg * battles))
+    return battles, dmg_total, winrate, last_battle_ts
 
 
 def main():
@@ -412,8 +425,7 @@ def main():
             continue
 
         aid = str(matched.get("account_id"))
-        battles_now = int(matched.get("battles", 0) or 0)
-        last_battle_ts = int(matched.get("last_battle_time", 0) or 0)
+        battles_now, dmg_now, winrate_now, last_battle_ts = extract_player_metrics(matched)
         msg_ts = int(datetime.fromisoformat(msg["timestamp"].replace("Z", "+00:00")).timestamp())
 
         vacations[aid] = {
@@ -425,6 +437,8 @@ def main():
             "initial_days": days,
             "reason": reason,
             "start_battles": battles_now,
+            "start_damage_dealt": dmg_now,
+            "start_winrate": winrate_now,
             "start_ts": msg_ts,
             "last_battle_ts_seen": last_battle_ts,
             "message_id": msg_id,
@@ -460,24 +474,49 @@ def main():
             vac["status"] = "left_clan"
             continue
 
+        battles_now, dmg_now, winrate_now, last_battle_ts = extract_player_metrics(mem)
+
+        start_battles = int(vac.get("start_battles", battles_now) or 0)
+        start_dmg = int(vac.get("start_damage_dealt", dmg_now) or 0)
+        start_winrate = float(vac.get("start_winrate", winrate_now) or 0.0)
+        start_ts = int(vac.get("start_ts", 0) or 0)
+
+        # Фіксуємо базові метрики для старих записів без цих полів, щоб не було хибних зсувів
+        if "start_damage_dealt" not in vac:
+            vac["start_damage_dealt"] = dmg_now
+            start_dmg = dmg_now
+        if "start_winrate" not in vac:
+            vac["start_winrate"] = winrate_now
+            start_winrate = winrate_now
+
+        delta_battles = battles_now > start_battles
+        delta_dmg = dmg_now >= start_dmg + 1
+        delta_winrate = abs(winrate_now - start_winrate) > 1e-9
+        recent_battle = start_ts > 0 and last_battle_ts > start_ts + 60
+
+        reasons = []
+        if delta_battles:
+            reasons.append(f"боїв {start_battles} -> {battles_now}")
+        elif recent_battle:
+            reasons.append("новий last_battle_time")
+        if delta_dmg:
+            reasons.append(f"урон +{dmg_now - start_dmg}")
+        if delta_winrate:
+            reasons.append(f"% перемог {start_winrate:.2f}% -> {winrate_now:.2f}%")
+
+        if reasons:
+            vac["status"] = "cancelled_by_battle"
+            vac["cancelled_at"] = today_key
+            reason_txt = ", ".join(reasons)
+            print(f"[INFO] Відпустку {mem.get('nickname', aid)} анульовано: {reason_txt}.")
+            cancelled_lines.append(
+                f"• **{mem.get('nickname', aid)}** — зсув статистики ({reason_txt}); залишок було `{vac.get('remaining_days', 0)}` дн."
+            )
+            continue
+
         if vac.get("last_tick_day_key") != today_key:
             vac["remaining_days"] = max(0, int(vac.get("remaining_days", 0)) - 1)
             vac["last_tick_day_key"] = today_key
-
-        battles_now = int(mem.get("battles", 0) or 0)
-        last_battle_ts = int(mem.get("last_battle_time", 0) or 0)
-        start_battles = int(vac.get("start_battles", battles_now) or 0)
-        start_ts = int(vac.get("start_ts", 0) or 0)
-
-        played_battle = (battles_now > start_battles) or (start_ts > 0 and last_battle_ts > start_ts + 60)
-        if played_battle:
-            vac["status"] = "cancelled_by_battle"
-            vac["cancelled_at"] = today_key
-            print(f"[INFO] Відпустку {mem.get('nickname', aid)} анульовано: боїв {start_battles} -> {battles_now}.")
-            cancelled_lines.append(
-                f"• **{mem.get('nickname', aid)}** — зіграв бій (залишок було `{vac.get('remaining_days', 0)}` дн.)"
-            )
-            continue
 
         rem = int(vac.get("remaining_days", 0) or 0)
         if rem <= 0:
@@ -567,7 +606,7 @@ def main():
                 "inline": False,
             },
             {
-                "name": f"⚔️ Анульовано через бій ({len(cancelled_lines)})",
+                "name": f"⚔️ Анульовано через активність ({len(cancelled_lines)})",
                 "value": ("\n".join(cancelled_lines) or "Немає.")[:1024],
                 "inline": False,
             },
@@ -588,7 +627,8 @@ def main():
     send_webhook(webhook_url, embed)
     print(
         f"Готово. Схвалено: {approved_count}, у відпустці: {len(active_vac_lines)}, "
-        f"завершено на борді: {len(completed_entries)}, кандидатів на кік: {len(kick_candidates)}."
+        f"анульовано: {len(cancelled_lines)}, завершено на борді: {len(completed_entries)}, "
+        f"кандидатів на кік: {len(kick_candidates)}."
     )
 
 
