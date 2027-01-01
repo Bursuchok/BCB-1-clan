@@ -1,152 +1,100 @@
-<!doctype html>
-<html lang="uk">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>У відпустці — [BCB-1]</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --line: rgba(148, 163, 184, 0.22);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-    .wrap { max-width: 1040px; margin: 0 auto; }
-    .vac-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 12px; margin-bottom: 16px;
-    }
-    .vac-header h2 { margin: 0; font-size: 24px; }
-    .muted { color: var(--muted); margin: 4px 0 0; font-size: 13px; }
-    .vac-search {
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 10px 14px; min-width: 240px; outline: none;
-    }
-    .vac-kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    .kpi {
-      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 12px; padding: 12px 18px; min-width: 170px;
-    }
-    .kpi span { display: block; font-size: 12px; color: var(--muted); }
-    .kpi strong { font-size: 24px; }
-    .vac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-    .vac-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-    }
-    .vac-top { display: flex; align-items: center; gap: 8px; }
-    .vac-rank { color: var(--muted); font-size: 13px; }
-    .vac-days { margin-left: auto; font-weight: 700; color: var(--accent); }
-    .vac-reason { margin-top: 8px; font-size: 13px; color: var(--muted); }
-    .vac-bar {
-      margin-top: 10px; height: 6px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.2); overflow: hidden;
-    }
-    .vac-bar > span { display: block; height: 100%; background: var(--accent); }
-    .vac-subhead { margin: 26px 0 10px; font-size: 17px; }
-    .vac-done-item {
-      padding: 10px 14px; border-radius: 10px; margin-bottom: 8px;
-      background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25);
-    }
-    .empty {
-      padding: 16px; border-radius: 12px; border: 1px dashed var(--line);
-      color: var(--muted); text-align: center;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="vac-header">
-      <div>
-        <h2>🏖️ У відпустці [BCB-1]</h2>
-        <p id="vac-updated" class="muted">Оновлено: —</p>
-      </div>
-      <input id="vac-search" class="vac-search" type="search" placeholder="Пошук за ніком..." />
-    </div>
+name: Vacation Checker
 
-    <div id="vac-stats" class="vac-kpis"></div>
-    <div id="vac-active-list" class="vac-grid"></div>
+on:
+  schedule:
+    - cron: "21 * * * *"
+  workflow_dispatch:
 
-    <h3 class="vac-subhead">Завершили відпустку (до 1 доби)</h3>
-    <div id="vac-completed-list"></div>
-  </div>
+concurrency:
+  group: vacation-checker
+  cancel-in-progress: false
 
-  <script>
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
+permissions:
+  contents: write
 
-    async function loadVacationBoard() {
-      const activeEl = document.getElementById("vac-active-list");
-      const completedEl = document.getElementById("vac-completed-list");
-      const statsEl = document.getElementById("vac-stats");
-      const updatedEl = document.getElementById("vac-updated");
-      const query = (document.getElementById("vac-search")?.value || "").trim().toLowerCase();
+jobs:
+  check-vacations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      try {
-        const res = await fetch(`./vacation_board.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+      - name: Wait for WG data update
+        if: github.event_name == 'schedule'
+        run: |
+          python - <<'EOF'
+          import json, subprocess, time
 
-        const active = Array.isArray(data.active) ? data.active : [];
-        const completed = Array.isArray(data.completed) ? data.completed : [];
-        const filtered = query
-          ? active.filter((x) => (x.nickname || "").toLowerCase().includes(query))
-          : active;
+          def latest_stats_commit_epoch():
+              try:
+                  out = subprocess.check_output(
+                      ["git", "log", "-n", "1", "--grep=Update clan stats", "--format=%ct", "--", "data.json"],
+                      text=True,
+                  ).strip()
+                  return int(out) if out else 0
+              except Exception:
+                  return 0
 
-        updatedEl.textContent = `Оновлено: ${data.updated_at || "—"} · Авто-зняття при активності або 0 дн.`;
-        statsEl.innerHTML = `
-          <div class="kpi"><span>Активних відпусток</span><strong>${active.length}</strong></div>
-          <div class="kpi"><span>Завершено за добу</span><strong>${completed.length}</strong></div>
-        `;
+          with open("data.json", encoding="utf-8") as f:
+              before_data = json.load(f)
+          before_updated = before_data.get("updated_at", "")
+          before_commit = latest_stats_commit_epoch()
 
-        activeEl.innerHTML = filtered.length
-          ? filtered.map((item, idx) => {
-              const rem = Math.max(0, Number(item.remaining_days || 0));
-              const init = Math.max(rem, Number(item.initial_days || rem || 1));
-              const pct = Math.min(100, Math.round((rem / init) * 100));
-              const reason = item.reason ? `<div class="vac-reason">${escapeHtml(item.reason)}</div>` : "";
-              return `
-                <article class="vac-card">
-                  <div class="vac-top">
-                    <span class="vac-rank">#${idx + 1}</span>
-                    <strong>${escapeHtml(item.nickname || "—")}</strong>
-                    <span class="vac-days">${rem} дн.</span>
-                  </div>
-                  ${reason}
-                  <div class="vac-bar"><span style="width:${pct}%"></span></div>
-                </article>
-              `;
-            }).join("")
-          : `<div class="empty">Наразі гравців у відпустці немає.</div>`;
+          deadline = time.time() + 600  # чекаємо до 10 хв на оновлення data.json
+          while time.time() < deadline:
+              subprocess.run(["git", "fetch", "origin", "main"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              try:
+                  remote_json = subprocess.check_output(
+                      ["git", "show", "origin/main:data.json"],
+                      text=True,
+                      encoding="utf-8",
+                  )
+                  remote_data = json.loads(remote_json)
+                  remote_updated = remote_data.get("updated_at", "")
+              except Exception:
+                  remote_updated = before_updated
 
-        completedEl.innerHTML = completed.length
-          ? completed.map((item) => `
-              <div class="vac-done-item">
-                <strong>${escapeHtml(item.nickname || "—")}</strong>
-                <span>— ${escapeHtml(item.message || "Ваша відпустка офіційно завершена.")}</span>
-              </div>
-            `).join("")
-          : `<div class="empty">Немає завершених відпусток за останні 24 год.</div>`;
-      } catch (err) {
-        activeEl.innerHTML = `<div class="empty">Не вдалося завантажити vacation_board.json (${escapeHtml(err.message)}).</div>`;
-      }
-    }
+              remote_commit = 0
+              try:
+                  out = subprocess.check_output(
+                      ["git", "log", "origin/main", "-n", "1", "--grep=Update clan stats", "--format=%ct", "--", "data.json"],
+                      text=True,
+                  ).strip()
+                  remote_commit = int(out) if out else 0
+              except Exception:
+                  remote_commit = 0
 
-    document.getElementById("vac-search").addEventListener("input", loadVacationBoard);
-    loadVacationBoard();
-  </script>
-</body>
-</html>
+              if remote_updated != before_updated or remote_commit > before_commit:
+                  print(f"Отримано свіжі дані WG: {remote_updated}")
+                  subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False)
+                  break
+
+              time.sleep(30)
+          else:
+              print("Таймаут очікування data.json — продовжуємо з поточною базою.")
+          EOF
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vacation check
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          VACATION_CHANNEL_ID: ${{ secrets.VACATION_CHANNEL_ID }}
+          VACATION_BOARD_CHANNEL_ID: ${{ secrets.VACATION_BOARD_CHANNEL_ID }}
+          OFFICER_VACATION_WEBHOOK_URL: ${{ secrets.OFFICER_VACATION_WEBHOOK_URL }}
+        run: python officer_vacation_check.py
+
+      - name: Commit updated vacation state and board
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin main || true
+          git add vacation_state.json vacation_board.json
+          if ! git diff --quiet && ! git diff --staged --quiet; then
+            git commit -m "Update vacation state and board"
+            git push
+          fi
