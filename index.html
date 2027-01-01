@@ -114,7 +114,6 @@
     select { min-width: 170px; }
     input:focus, select:focus { border-color: var(--accent); }
 
-    /* Вкладка «У відпустці» */
     .vac-kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
     .vac-kpi {
       background: var(--card);
@@ -532,7 +531,7 @@
 
         <h3>Часті питання</h3>
         <ul class="help-list">
-          <li><strong>Чому дані на сторінці старі?</strong> Натисніть кнопку <em>↻ Оновити</em> у правому верхньому куті або зробіть жорстке оновлення сторінки в браузері.</li>
+          <li><strong>Чому дані на сторінці старі?</strong> Натисніть кнопку <em>↻ Оновити</em> у правому верхньому куті або дочекайтеся завершення автооновлення.</li>
           <li><strong>Чому заявку не зарахували?</strong> Найчастіші причини — помилка в ніку, відсутність цифри в терміні або редагування старого повідомлення замість створення нового.</li>
           <li><strong>Куди звертатися по спірних випадках?</strong> До команди офіцерів або лідера клану через Discord-сервер [BCB-1].</li>
         </ul>
@@ -562,6 +561,11 @@
   </a>
 
   <script>
+    const VALID_TABS = ['weekly', 'members', 'vacation', 'leaders', 'help'];
+    const RELOAD_GUARD_KEY = 'bcb1_auto_reloaded_snapshot';
+    const POLL_INTERVAL_MS = 20000;
+    const MIN_POLL_GAP_MS = 15000;
+
     let state = null;
     let vacationBoard = null;
     let wSort = { key: 'weekly_battles', asc: false };
@@ -569,10 +573,31 @@
     let snowRafId = null;
     let snowResizeBound = false;
 
+    let baselineSnapshot = '';
+    let waitingForSync = false;
+    let lastPollAt = 0;
+    let pollInFlight = false;
+
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    function activateTab(tabName, updateHash = true) {
+      const target = VALID_TABS.includes(tabName) ? tabName : 'weekly';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'tab-' + target);
+      });
+      if (updateHash && window.location.hash !== '#' + target) {
+        history.replaceState(null, '', '#' + target);
+      }
+      if (target === 'vacation') loadVacationBoard();
     }
 
     function isWinterSeason() {
@@ -726,28 +751,84 @@
       `;
     }
 
-    function updateCountdown() {
+    function computeSlotRemainingSec() {
       const intervalHours = Number(state?.update_interval_hours || 1);
-      const intervalSec = intervalHours * 3600;
+      const intervalSec = Math.max(60, intervalHours * 3600);
       const nowSec = Math.floor(Date.now() / 1000);
       const offsetSec = 61;
       const cyclePos = ((nowSec - offsetSec) % intervalSec + intervalSec) % intervalSec;
-      const rem = cyclePos === 0 ? 0 : intervalSec - cyclePos;
+      return cyclePos === 0 ? 0 : intervalSec - cyclePos;
+    }
+
+    function buildSnapshot(dataJson, vacJson) {
+      const dTs = String(dataJson?.updated_at || '').trim();
+      const vTs = String(vacJson?.updated_at || '').trim();
+      return `${dTs}|${vTs}`;
+    }
+
+    async function pollForFreshSnapshot() {
+      if (!waitingForSync || pollInFlight || document.hidden) return;
+      const now = Date.now();
+      if (now - lastPollAt < MIN_POLL_GAP_MS) return;
+
+      pollInFlight = true;
+      lastPollAt = now;
+      try {
+        const [dRes, vRes] = await Promise.all([
+          fetch('data.json?t=' + now, { cache: 'no-store' }),
+          fetch('vacation_board.json?t=' + now, { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (!dRes.ok) return;
+        const freshData = await dRes.json();
+        const freshVac = vRes && vRes.ok ? await vRes.json() : vacationBoard;
+        const freshSnap = buildSnapshot(freshData, freshVac);
+
+        if (freshSnap && freshSnap !== baselineSnapshot) {
+          const alreadyReloaded = sessionStorage.getItem(RELOAD_GUARD_KEY) === freshSnap;
+          if (!alreadyReloaded) {
+            sessionStorage.setItem(RELOAD_GUARD_KEY, freshSnap);
+            waitingForSync = false;
+            window.location.reload();
+          }
+        }
+      } catch (_) {
+      } finally {
+        pollInFlight = false;
+      }
+    }
+
+    function updateCountdown() {
+      const rem = computeSlotRemainingSec();
+      const el = document.getElementById('countdown-timer');
+      if (rem <= 0) {
+        waitingForSync = true;
+        el.textContent = '00:00:00';
+        pollForFreshSnapshot();
+        return;
+      }
+      if (waitingForSync) {
+        // Тримаємо нулі, поки не прийде свіжий зріз даних і не перезавантажиться сторінка
+        el.textContent = '00:00:00';
+        pollForFreshSnapshot();
+        return;
+      }
       const h = String(Math.floor(rem / 3600)).padStart(2, '0');
       const m = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
       const s = String(rem % 60).padStart(2, '0');
-      document.getElementById('countdown-timer').textContent = `${h}:${m}:${s}`;
+      el.textContent = `${h}:${m}:${s}`;
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'vacation') loadVacationBoard();
-      });
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab, true));
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashTab = (window.location.hash || '').replace(/^#/, '');
+      if (VALID_TABS.includes(hashTab)) activateTab(hashTab, false);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && waitingForSync) pollForFreshSnapshot();
     });
 
     document.getElementById('page-refresh-btn').addEventListener('click', () => {
@@ -816,8 +897,16 @@
 
     async function loadData() {
       try {
-        const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
-        state = await res.json();
+        const [dRes, vRes] = await Promise.all([
+          fetch('data.json?t=' + Date.now(), { cache: 'no-store' }),
+          fetch('vacation_board.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null),
+        ]);
+        state = await dRes.json();
+        if (vRes && vRes.ok) vacationBoard = await vRes.json();
+
+        baselineSnapshot = buildSnapshot(state, vacationBoard);
+        waitingForSync = false;
+
         const period = state.current_week?.period || 'Поточний тиждень';
         const updated = state.updated_at || '—';
         document.getElementById('meta-line').textContent = `Оновлено: ${updated} · Період: ${period}`;
@@ -1036,8 +1125,12 @@
       });
     });
 
+    const initialTab = (window.location.hash || '').replace(/^#/, '');
+    if (VALID_TABS.includes(initialTab)) activateTab(initialTab, false);
+
     initWinterLayer();
     setInterval(updateCountdown, 1000);
+    setInterval(pollForFreshSnapshot, POLL_INTERVAL_MS);
     loadData();
   </script>
 </body>
