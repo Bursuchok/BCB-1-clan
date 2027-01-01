@@ -48,7 +48,7 @@ def discord_request(
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {
         "Authorization": f"Bot {bot_token}",
-        "User-Agent": "BCB1-Duty-Badger/3.4",
+        "User-Agent": "BCB1-Duty-Badger/3.5",
     }
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -70,6 +70,7 @@ def discord_request(
                 time.sleep(min(retry_after, 10.0))
                 continue
             if allow_not_found and e.code in (403, 404):
+                print(f"[WARN] Discord {method} {path} -> {e.code} (пропущено)")
                 return None
             raise RuntimeError(f"Discord API {method} {path} -> {e.code}: {body}") from e
     return None
@@ -112,6 +113,7 @@ def parse_application(text: str) -> dict:
         line = raw_line.strip()
         if not line:
             continue
+        line = re.sub(r"^(?:[>\-*•]+|\d+[.)])\s*", "", line)
 
         m_nick = re.match(r"^(?:н[іиі]?к\w*(?:\s*нейм)?|nick)\s*[:\-–—=]\s*(.*)$", line, re.I)
         if m_nick:
@@ -135,16 +137,6 @@ def parse_application(text: str) -> dict:
             has_any_label = True
             reason = m_reason.group(1).strip().strip("`*_")
             continue
-
-    if not has_any_label and (text or "").strip():
-        first_line = (text or "").splitlines()[0].strip()
-        m_free_nick = re.search(r"[A-Za-z0-9_.-]{2,32}", first_line)
-        if m_free_nick:
-            nick = m_free_nick.group(0)
-        m_free_days = re.search(r"(?<!\d)(\d+)(?!\d)", text or "")
-        if m_free_days:
-            term_field_found = True
-            days, days_error = extract_number_only(m_free_days.group(1))
 
     return {
         "nick": nick,
@@ -250,12 +242,29 @@ def send_webhook(webhook_url: str, embed: dict):
         data=json.dumps({"embeds": [embed]}, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "BCB1-Duty-Badger/3.4",
+            "User-Agent": "BCB1-Duty-Badger/3.5",
         },
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         resp.read()
+
+
+def purge_old_bot_boards(board_channel_id: str, bot_token: str, keep_id: str | None = None, limit: int = 15):
+    try:
+        me = discord_request("GET", "/users/@me", bot_token, allow_not_found=True) or {}
+        bot_id = str(me.get("id") or "")
+        msgs = discord_request("GET", f"/channels/{board_channel_id}/messages?limit={limit}", bot_token, allow_not_found=True) or []
+        for m in msgs:
+            mid = str(m.get("id") or "")
+            if not mid or (keep_id and mid == keep_id):
+                continue
+            author_id = str((m.get("author") or {}).get("id") or "")
+            if bot_id and author_id == bot_id:
+                delete_message(board_channel_id, mid, bot_token)
+                time.sleep(0.3)
+    except Exception as e:
+        print(f"[WARN] Очищення старих бордів: {e}")
 
 
 def refresh_vacation_board(
@@ -311,13 +320,12 @@ def refresh_vacation_board(
             {"embeds": [embed]},
         )
     except RuntimeError as e:
-        print(f"Попередження: не вдалося оновити борд у каналі {board_channel_id}: {e}")
+        print(f"[WARN] Не вдалося оновити борд у каналі {board_channel_id}: {e}")
         return
 
-    if isinstance(created, dict) and created.get("id"):
-        state["board_message_id"] = str(created["id"])
-    else:
-        state["board_message_id"] = None
+    new_id = str(created["id"]) if isinstance(created, dict) and created.get("id") else None
+    state["board_message_id"] = new_id
+    purge_old_bot_boards(board_channel_id, bot_token, keep_id=new_id, limit=15)
 
 
 def main():
@@ -359,20 +367,17 @@ def main():
             continue
 
         content = (msg.get("content") or "").strip()
-        if not content:
-            continue
-
-        if has_note_skip_marker(content):
+        if not content or has_note_skip_marker(content):
             continue
 
         parsed = parse_application(content)
+        if not parsed["has_any_label"] and not parsed["term_field_found"]:
+            continue
+
         claimed_nick = parsed["nick"]
         days = parsed["days"]
         days_error = parsed["days_error"]
         reason = parsed["reason"]
-
-        if not parsed["has_any_label"] and not parsed["term_field_found"]:
-            continue
 
         msg_id = str(msg.get("id", ""))
         content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
@@ -468,6 +473,7 @@ def main():
         if played_battle:
             vac["status"] = "cancelled_by_battle"
             vac["cancelled_at"] = today_key
+            print(f"[INFO] Відпустку {mem.get('nickname', aid)} анульовано: боїв {start_battles} -> {battles_now}.")
             cancelled_lines.append(
                 f"• **{mem.get('nickname', aid)}** — зіграв бій (залишок було `{vac.get('remaining_days', 0)}` дн.)"
             )
