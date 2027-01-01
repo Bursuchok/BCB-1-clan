@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 10
+          ref: main
 
       - name: Wait for WG data update
         if: github.event_name == 'schedule'
@@ -117,7 +118,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          TARGET_SHA: ${{ github.sha }}
         run: |
           python - <<'EOF'
           import json, os, time, urllib.request
