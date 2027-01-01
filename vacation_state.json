@@ -1,4 +1,6 @@
 {
   "vacations": {},
-  "replied_messages": {}
+  "replied_messages": {},
+  "board_message_id": null,
+  "completed_notices": {}
 }
