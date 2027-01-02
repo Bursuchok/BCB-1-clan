@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Клан [BCB-1] — Активність і склад</title>
-  <link rel="stylesheet" href="winter.css?v=3">
+  <link rel="stylesheet" href="winter.css?v=7">
   <style>
     :root {
       --bg: #0f1216;
@@ -782,7 +782,6 @@
       const currentSlotStartSec = slotIndex * intervalSec + CRON_MINUTE_OFFSET_SEC;
       const nextSlotStartSec = (slotIndex + 1) * intervalSec + CRON_MINUTE_OFFSET_SEC;
       const remainingSec = Math.max(0, nextSlotStartSec - nowSec);
-      // Вікно очікування оновлення: перші 12 хв після старту слота (або до появи нового updated_at)
       const elapsedInSlotSec = Math.max(0, nowSec - currentSlotStartSec);
       return {
         slotId: String(slotIndex),
@@ -838,7 +837,6 @@
 
       if (saved && saved.slotId === slot.slotId) {
         if (saved.baselineUpdatedAt && stamp && stamp !== saved.baselineUpdatedAt) {
-          // Дані вже оновилися для цього слота
           activeCycle = null;
           waitingForUpdate = false;
           clearSavedCycle();
@@ -851,7 +849,6 @@
         return;
       }
 
-      // Якщо ми вже в межах вікна слота і прийшов той самий stamp після релоаду — тримаємо очікування до нового stamp
       if (slot.inSyncWindow && saved && saved.baselineUpdatedAt === stamp) {
         activeCycle = saved;
         waitingForUpdate = true;
@@ -915,7 +912,6 @@
       const slot = getSlotInfo();
       const el = document.getElementById('countdown-timer');
 
-      // Коли настає час слота або ми вже в режимі очікування оновлення — стоїмо на 00:00:00
       if (slot.remainingSec === 0 || waitingForUpdate) {
         if (!waitingForUpdate) {
           enterWaitingState(slot.slotId);
