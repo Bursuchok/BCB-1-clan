@@ -119,6 +119,9 @@ body.winter-mode .table-wrap::after {
     width: 8px;
     height: 11px;
   }
+  body.winter-mode header {
+    padding-top: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
