@@ -74,51 +74,33 @@ body.winter-mode .holiday-lights {
   50% { opacity: 1; }
 }
 
-/* Ялинкові гілочки по краях — приклеєні до тла */
+/* Прибрано повторювані бокові «гусениці» — чистий зимовий фон */
 body.winter-mode .container {
   position: relative;
   z-index: 2;
 }
 
 .pine-garlands {
-  display: none;
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-body.winter-mode .pine-garlands {
-  display: block;
-}
-
-.pine-edge {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  width: 88px;
-  opacity: 0.46;
-  background-repeat: repeat-y;
-  background-attachment: fixed;
-  background-size: 88px 240px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-}
-.pine-edge--left {
-  left: 0;
-  background-position: left top;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='240' viewBox='0 0 88 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2352b788'/%3E%3Cstop offset='100%25' stop-color='%231b4332'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M9 0 C15 60, 5 120, 9 180 C12 210, 9 225, 9 240' fill='none' stroke='%23143628' stroke-width='4.5' stroke-linecap='round'/%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M9 14 C28 4, 48 8, 62 18 C42 22, 24 23, 9 24 Z'/%3E%3Cpath d='M10 30 C32 24, 54 32, 68 46 C46 47, 26 44, 10 42 Z'/%3E%3Cpath d='M9 52 C26 46, 42 52, 54 64 C36 64, 22 62, 9 62 Z'/%3E%3Cpath d='M8 82 C30 70, 52 76, 66 90 C44 94, 25 94, 8 95 Z'/%3E%3Cpath d='M10 104 C34 98, 56 106, 70 120 C48 121, 28 118, 10 116 Z'/%3E%3Cpath d='M9 136 C30 124, 52 130, 66 144 C44 148, 25 148, 9 149 Z'/%3E%3Cpath d='M10 158 C32 152, 54 160, 68 174 C46 175, 26 172, 10 170 Z'/%3E%3Cpath d='M9 190 C30 178, 52 184, 66 198 C44 202, 25 202, 9 203 Z'/%3E%3Cpath d='M10 214 C28 208, 46 214, 58 226 C40 227, 24 225, 10 224 Z'/%3E%3C/g%3E%3Ccircle cx='40' cy='26' r='5' fill='%23ef4444'/%3E%3Ccircle cx='34' cy='92' r='4.5' fill='%2338bdf8'/%3E%3Ccircle cx='42' cy='148' r='5' fill='%23facc15'/%3E%3Ccircle cx='34' cy='208' r='4.5' fill='%234ade80'/%3E%3C/svg%3E");
-}
-.pine-edge--right {
-  right: 0;
-  background-position: right top;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='240' viewBox='0 0 88 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2352b788'/%3E%3Cstop offset='100%25' stop-color='%231b4332'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(88 0) scale(-1 1)'%3E%3Cpath d='M9 0 C15 60, 5 120, 9 180 C12 210, 9 225, 9 240' fill='none' stroke='%23143628' stroke-width='4.5' stroke-linecap='round'/%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M9 14 C28 4, 48 8, 62 18 C42 22, 24 23, 9 24 Z'/%3E%3Cpath d='M10 30 C32 24, 54 32, 68 46 C46 47, 26 44, 10 42 Z'/%3E%3Cpath d='M9 52 C26 46, 42 52, 54 64 C36 64, 22 62, 9 62 Z'/%3E%3Cpath d='M8 82 C30 70, 52 76, 66 90 C44 94, 25 94, 8 95 Z'/%3E%3Cpath d='M10 104 C34 98, 56 106, 70 120 C48 121, 28 118, 10 116 Z'/%3E%3Cpath d='M9 136 C30 124, 52 130, 66 144 C44 148, 25 148, 9 149 Z'/%3E%3Cpath d='M10 158 C32 152, 54 160, 68 174 C46 175, 26 172, 10 170 Z'/%3E%3Cpath d='M9 190 C30 178, 52 184, 66 198 C44 202, 25 202, 9 203 Z'/%3E%3Cpath d='M10 214 C28 208, 46 214, 58 226 C40 227, 24 225, 10 224 Z'/%3E%3C/g%3E%3Ccircle cx='40' cy='34' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='34' cy='106' r='4.5' fill='%23facc15'/%3E%3Ccircle cx='42' cy='164' r='5' fill='%23ef4444'/%3E%3Ccircle cx='34' cy='218' r='4.5' fill='%23f97316'/%3E%3C/g%3E%3C/svg%3E");
+  display: none !important;
 }
 
 body.winter-mode header {
   padding-top: 24px;
 }
 
-/* Легкий зимовий акцент без «штор» і купок на таблицях */
+/* Легке зимове підсвічування рамки таблиць і м'яке сяйво по краях екрану */
+body.winter-mode::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 0% 15%, rgba(56, 189, 248, 0.08), transparent 34%),
+    radial-gradient(circle at 100% 15%, rgba(74, 222, 128, 0.06), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(148, 163, 184, 0.06), transparent 45%);
+}
+
 body.winter-mode .table-wrap {
   border-color: rgba(186, 230, 253, 0.25);
 }
@@ -126,19 +108,6 @@ body.winter-mode .table-wrap::before,
 body.winter-mode .table-wrap::after {
   content: none;
   display: none;
-}
-
-@media (max-width: 1120px) {
-  .pine-edge {
-    width: 44px;
-    background-size: 44px 200px;
-    opacity: 0.24;
-  }
-}
-@media (max-width: 640px) {
-  body.winter-mode .pine-garlands {
-    display: none !important;
-  }
 }
 
 @media (max-width: 768px) {
@@ -156,8 +125,7 @@ body.winter-mode .table-wrap::after {
   body.winter-mode .bulb {
     animation: none !important;
   }
-  body.winter-mode #snow-canvas,
-  body.winter-mode .pine-garlands {
+  body.winter-mode #snow-canvas {
     display: none !important;
   }
 }
