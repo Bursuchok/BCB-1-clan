@@ -74,6 +74,46 @@ body.winter-mode .holiday-lights {
   50% { opacity: 1; }
 }
 
+/* Ялинкові гілочки з прикрасами по краях (не зачіпають текст і таблиці) */
+.pine-garlands {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+body.winter-mode .pine-garlands {
+  display: block;
+}
+
+.pine-edge {
+  position: fixed;
+  top: 28px;
+  bottom: 0;
+  width: 64px;
+  opacity: 0.42;
+  background-repeat: repeat-y;
+  background-size: 64px 260px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.pine-edge--left {
+  left: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='260' viewBox='0 0 64 260'%3E%3Cpath d='M4 0 Q26 65 8 130 T10 260' fill='none' stroke='%231b4332' stroke-width='5' stroke-linecap='round'/%3E%3Cg fill='%232d6a4f'%3E%3Cpath d='M8 22 L38 12 L24 30 Z'/%3E%3Cpath d='M10 46 L44 44 L26 58 Z'/%3E%3Cpath d='M12 78 L36 72 L24 88 Z'/%3E%3Cpath d='M8 118 L42 110 L26 128 Z'/%3E%3Cpath d='M11 154 L38 150 L24 166 Z'/%3E%3Cpath d='M9 194 L44 188 L26 206 Z'/%3E%3Cpath d='M10 232 L36 228 L24 244 Z'/%3E%3C/g%3E%3Ccircle cx='30' cy='38' r='5' fill='%23ef4444'/%3E%3Ccircle cx='22' cy='96' r='4.5' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='168' r='5' fill='%23facc15'/%3E%3Ccircle cx='24' cy='222' r='4.5' fill='%23f97316'/%3E%3C/svg%3E");
+}
+.pine-edge--right {
+  right: 0;
+  transform: scaleX(-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='260' viewBox='0 0 64 260'%3E%3Cpath d='M4 0 Q26 65 8 130 T10 260' fill='none' stroke='%231b4332' stroke-width='5' stroke-linecap='round'/%3E%3Cg fill='%232d6a4f'%3E%3Cpath d='M8 22 L38 12 L24 30 Z'/%3E%3Cpath d='M10 46 L44 44 L26 58 Z'/%3E%3Cpath d='M12 78 L36 72 L24 88 Z'/%3E%3Cpath d='M8 118 L42 110 L26 128 Z'/%3E%3Cpath d='M11 154 L38 150 L24 166 Z'/%3E%3Cpath d='M9 194 L44 188 L26 206 Z'/%3E%3Cpath d='M10 232 L36 228 L24 244 Z'/%3E%3C/g%3E%3Ccircle cx='30' cy='52' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='22' cy='124' r='4.5' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='182' r='5' fill='%23facc15'/%3E%3Ccircle cx='24' cy='238' r='4.5' fill='%234ade80'/%3E%3C/svg%3E");
+}
+
+/* Синій / ціановий таймер */
+#countdown-timer {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  font-weight: 800;
+}
+
 body.winter-mode header {
   padding-top: 24px;
 }
@@ -86,6 +126,20 @@ body.winter-mode .table-wrap::before,
 body.winter-mode .table-wrap::after {
   content: none;
   display: none;
+}
+
+/* Ховаємо бічні гілки на вузьких екранах або де контейнер впритул до країв */
+@media (max-width: 1360px) {
+  .pine-edge {
+    width: 36px;
+    background-size: 36px 220px;
+    opacity: 0.25;
+  }
+}
+@media (max-width: 900px) {
+  .pine-garlands {
+    display: none !important;
+  }
 }
 
 @media (max-width: 768px) {
