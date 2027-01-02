@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Клан [BCB-1] — Активність і склад</title>
-  <link rel="stylesheet" href="winter.css?v=2">
+  <link rel="stylesheet" href="winter.css?v=3">
   <style>
     :root {
       --bg: #0f1216;
@@ -76,6 +76,15 @@
       max-width: 100%;
     }
     .status-bar strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .status-bar strong#countdown-timer {
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .sync-state {
+      color: #38bdf8;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
 
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
     .tab-btn {
@@ -317,6 +326,10 @@
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
   </div>
+  <div class="pine-garlands" aria-hidden="true">
+    <div class="pine-edge pine-edge--left"></div>
+    <div class="pine-edge pine-edge--right"></div>
+  </div>
   <button type="button" class="page-refresh-btn" id="page-refresh-btn" title="Оновити сторінку" aria-label="Оновити сторінку">
     <span class="refresh-ico" aria-hidden="true">↻</span>
     <span class="refresh-label">Оновити</span>
@@ -331,6 +344,7 @@
         <span id="update-cadence">Таблиці оновлюються щогодини</span>
         <span>·</span>
         <span>Наступне оновлення через: <strong id="countdown-timer">--:--:--</strong></span>
+        <span class="sync-state" id="sync-status-label" hidden>Оновлення...</span>
       </div>
     </header>
 
@@ -562,11 +576,12 @@
 
   <script>
     const VALID_TABS = ['weekly', 'members', 'vacation', 'leaders', 'help'];
-    const PENDING_SYNC_KEY = 'bcb1_pending_sync_snapshot';
-    const RELOAD_GUARD_PREFIX = 'bcb1_reloaded_snap_';
-    const POLL_INTERVAL_MS = 20000;
-    const MIN_POLL_GAP_MS = 15000;
-    const MAX_PENDING_AGE_MS = 45 * 60 * 1000;
+    const SYNC_STORAGE_KEY = 'bcb1_sync_cycle_v1';
+    const RELOAD_GUARD_PREFIX = 'bcb1_reloaded_updated_';
+    const POLL_INTERVAL_MS = 15000;
+    const MIN_POLL_GAP_MS = 12000;
+    const MAX_CYCLE_AGE_MS = 55 * 60 * 1000;
+    const CRON_MINUTE_OFFSET_SEC = 61; // :01 кожної години
 
     let state = null;
     let vacationBoard = null;
@@ -575,8 +590,9 @@
     let snowRafId = null;
     let snowResizeBound = false;
 
-    let baselineSnapshot = '';
-    let waitingForSync = false;
+    let currentDataUpdatedAt = '';
+    let activeCycle = null; // { slotId, baselineUpdatedAt, startedAt }
+    let waitingForUpdate = false;
     let lastPollAt = 0;
     let pollInFlight = false;
 
@@ -753,29 +769,43 @@
       `;
     }
 
-    function computeSlotRemainingSec() {
+    function getIntervalSec() {
       const intervalHours = Number(state?.update_interval_hours || 1);
-      const intervalSec = Math.max(60, intervalHours * 3600);
-      const nowSec = Math.floor(Date.now() / 1000);
-      const offsetSec = 61;
-      const cyclePos = ((nowSec - offsetSec) % intervalSec + intervalSec) % intervalSec;
-      return cyclePos === 0 ? 0 : intervalSec - cyclePos;
+      return Math.max(60, intervalHours * 3600);
     }
 
-    function buildSnapshot(dataJson, vacJson) {
+    function getSlotInfo(nowMs = Date.now()) {
+      const intervalSec = getIntervalSec();
+      const nowSec = Math.floor(nowMs / 1000);
+      const shifted = nowSec - CRON_MINUTE_OFFSET_SEC;
+      const slotIndex = Math.floor(shifted / intervalSec);
+      const currentSlotStartSec = slotIndex * intervalSec + CRON_MINUTE_OFFSET_SEC;
+      const nextSlotStartSec = (slotIndex + 1) * intervalSec + CRON_MINUTE_OFFSET_SEC;
+      const remainingSec = Math.max(0, nextSlotStartSec - nowSec);
+      // Вікно очікування оновлення: перші 12 хв після старту слота (або до появи нового updated_at)
+      const elapsedInSlotSec = Math.max(0, nowSec - currentSlotStartSec);
+      return {
+        slotId: String(slotIndex),
+        remainingSec,
+        elapsedInSlotSec,
+        inSyncWindow: elapsedInSlotSec < 12 * 60
+      };
+    }
+
+    function extractDataStamp(dataJson, vacJson) {
       const dTs = String(dataJson?.updated_at || '').trim();
       const vTs = String(vacJson?.updated_at || '').trim();
-      return `${dTs}|${vTs}`;
+      return dTs || vTs;
     }
 
-    function readPendingSync() {
+    function readSavedCycle() {
       try {
-        const raw = sessionStorage.getItem(PENDING_SYNC_KEY);
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY) || sessionStorage.getItem(SYNC_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed.baseline !== 'string') return null;
-        if (Date.now() - Number(parsed.startedAt || 0) > MAX_PENDING_AGE_MS) {
-          sessionStorage.removeItem(PENDING_SYNC_KEY);
+        if (!parsed || typeof parsed.slotId !== 'string') return null;
+        if (Date.now() - Number(parsed.startedAt || 0) > MAX_CYCLE_AGE_MS) {
+          clearSavedCycle();
           return null;
         }
         return parsed;
@@ -784,23 +814,70 @@
       }
     }
 
-    function setPendingSync(baseline) {
-      try {
-        sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify({
-          baseline: String(baseline || ''),
-          startedAt: Date.now()
-        }));
-      } catch (_) {}
+    function writeSavedCycle(cycle) {
+      const payload = JSON.stringify(cycle);
+      try { localStorage.setItem(SYNC_STORAGE_KEY, payload); } catch (_) {}
+      try { sessionStorage.setItem(SYNC_STORAGE_KEY, payload); } catch (_) {}
     }
 
-    function clearPendingSync() {
-      try {
-        sessionStorage.removeItem(PENDING_SYNC_KEY);
-      } catch (_) {}
+    function clearSavedCycle() {
+      try { localStorage.removeItem(SYNC_STORAGE_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(SYNC_STORAGE_KEY); } catch (_) {}
     }
 
-    async function pollForFreshSnapshot() {
-      if (!waitingForSync || pollInFlight || document.hidden) return;
+    function setSyncIndicator(text, visible) {
+      const el = document.getElementById('sync-status-label');
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = !visible;
+    }
+
+    function syncCycleWithLoadedData(stamp) {
+      const slot = getSlotInfo();
+      const saved = readSavedCycle();
+
+      if (saved && saved.slotId === slot.slotId) {
+        if (saved.baselineUpdatedAt && stamp && stamp !== saved.baselineUpdatedAt) {
+          // Дані вже оновилися для цього слота
+          activeCycle = null;
+          waitingForUpdate = false;
+          clearSavedCycle();
+          setSyncIndicator('', false);
+          return;
+        }
+        activeCycle = saved;
+        waitingForUpdate = true;
+        setSyncIndicator('Оновлення (очікування свіжого WG data.json)...', true);
+        return;
+      }
+
+      // Якщо ми вже в межах вікна слота і прийшов той самий stamp після релоаду — тримаємо очікування до нового stamp
+      if (slot.inSyncWindow && saved && saved.baselineUpdatedAt === stamp) {
+        activeCycle = saved;
+        waitingForUpdate = true;
+        setSyncIndicator('Оновлення (очікування свіжого WG data.json)...', true);
+        return;
+      }
+
+      activeCycle = null;
+      waitingForUpdate = false;
+      setSyncIndicator('', false);
+    }
+
+    function enterWaitingState(slotId) {
+      const baseline = currentDataUpdatedAt || '';
+      activeCycle = {
+        slotId,
+        baselineUpdatedAt: baseline,
+        startedAt: Date.now()
+      };
+      waitingForUpdate = true;
+      writeSavedCycle(activeCycle);
+      setSyncIndicator('Оновлення (очікування свіжого WG data.json)...', true);
+    }
+
+    async function pollForFreshData() {
+      if (!waitingForUpdate || pollInFlight || document.hidden) return;
       const now = Date.now();
       if (now - lastPollAt < MIN_POLL_GAP_MS) return;
 
@@ -814,13 +891,15 @@
         if (!dRes.ok) return;
         const freshData = await dRes.json();
         const freshVac = vRes && vRes.ok ? await vRes.json() : vacationBoard;
-        const freshSnap = buildSnapshot(freshData, freshVac);
+        const freshStamp = extractDataStamp(freshData, freshVac);
+        const baseline = activeCycle?.baselineUpdatedAt || currentDataUpdatedAt;
 
-        if (freshSnap && freshSnap !== baselineSnapshot) {
-          const guardKey = RELOAD_GUARD_PREFIX + freshSnap;
+        if (freshStamp && baseline && freshStamp !== baseline) {
+          const guardKey = RELOAD_GUARD_PREFIX + freshStamp;
           const alreadyReloaded = sessionStorage.getItem(guardKey) === '1';
-          clearPendingSync();
-          waitingForSync = false;
+          clearSavedCycle();
+          activeCycle = null;
+          waitingForUpdate = false;
           if (!alreadyReloaded) {
             sessionStorage.setItem(guardKey, '1');
             window.location.reload();
@@ -833,22 +912,20 @@
     }
 
     function updateCountdown() {
-      const rem = computeSlotRemainingSec();
+      const slot = getSlotInfo();
       const el = document.getElementById('countdown-timer');
-      if (rem <= 0) {
-        if (!waitingForSync) {
-          waitingForSync = true;
-          setPendingSync(baselineSnapshot);
+
+      // Коли настає час слота або ми вже в режимі очікування оновлення — стоїмо на 00:00:00
+      if (slot.remainingSec === 0 || waitingForUpdate) {
+        if (!waitingForUpdate) {
+          enterWaitingState(slot.slotId);
         }
         el.textContent = '00:00:00';
-        pollForFreshSnapshot();
+        pollForFreshData();
         return;
       }
-      if (waitingForSync) {
-        el.textContent = '00:00:00';
-        pollForFreshSnapshot();
-        return;
-      }
+
+      const rem = slot.remainingSec;
       const h = String(Math.floor(rem / 3600)).padStart(2, '0');
       const m = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
       const s = String(rem % 60).padStart(2, '0');
@@ -865,7 +942,7 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && waitingForSync) pollForFreshSnapshot();
+      if (!document.hidden && waitingForUpdate) pollForFreshData();
     });
 
     document.getElementById('page-refresh-btn').addEventListener('click', () => {
@@ -941,17 +1018,8 @@
         state = await dRes.json();
         if (vRes && vRes.ok) vacationBoard = await vRes.json();
 
-        const currentSnap = buildSnapshot(state, vacationBoard);
-        const pending = readPendingSync();
-
-        if (pending && pending.baseline && currentSnap === pending.baseline) {
-          baselineSnapshot = pending.baseline;
-          waitingForSync = true;
-        } else {
-          baselineSnapshot = currentSnap;
-          waitingForSync = false;
-          clearPendingSync();
-        }
+        currentDataUpdatedAt = extractDataStamp(state, vacationBoard);
+        syncCycleWithLoadedData(currentDataUpdatedAt);
 
         const period = state.current_week?.period || 'Поточний тиждень';
         const updated = state.updated_at || '—';
@@ -1176,7 +1244,7 @@
 
     initWinterLayer();
     setInterval(updateCountdown, 1000);
-    setInterval(pollForFreshSnapshot, POLL_INTERVAL_MS);
+    setInterval(pollForFreshData, POLL_INTERVAL_MS);
     loadData();
   </script>
 </body>
