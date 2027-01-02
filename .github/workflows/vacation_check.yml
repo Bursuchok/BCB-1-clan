@@ -1,8 +1,10 @@
 name: Vacation Checker
 
 on:
-  schedule:
-    - cron: "21 * * * *"
+  workflow_run:
+    workflows: ["Update Clan Stats"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -15,6 +17,7 @@ permissions:
 
 jobs:
   check-vacations:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,61 +25,6 @@ jobs:
         with:
           fetch-depth: 10
           ref: main
-
-      - name: Wait for WG data update
-        if: github.event_name == 'schedule'
-        run: |
-          python - <<'EOF'
-          import json, subprocess, time
-
-          def latest_stats_commit_epoch():
-              try:
-                  out = subprocess.check_output(
-                      ["git", "log", "-n", "1", "--grep=Update clan stats", "--format=%ct", "--", "data.json"],
-                      text=True,
-                  ).strip()
-                  return int(out) if out else 0
-              except Exception:
-                  return 0
-
-          with open("data.json", encoding="utf-8") as f:
-              before_data = json.load(f)
-          before_updated = before_data.get("updated_at", "")
-          before_commit = latest_stats_commit_epoch()
-
-          deadline = time.time() + 600
-          while time.time() < deadline:
-              subprocess.run(["git", "fetch", "origin", "main"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-              try:
-                  remote_json = subprocess.check_output(
-                      ["git", "show", "origin/main:data.json"],
-                      text=True,
-                      encoding="utf-8",
-                  )
-                  remote_data = json.loads(remote_json)
-                  remote_updated = remote_data.get("updated_at", "")
-              except Exception:
-                  remote_updated = before_updated
-
-              remote_commit = 0
-              try:
-                  out = subprocess.check_output(
-                      ["git", "log", "origin/main", "-n", "1", "--grep=Update clan stats", "--format=%ct", "--", "data.json"],
-                      text=True,
-                  ).strip()
-                  remote_commit = int(out) if out else 0
-              except Exception:
-                  remote_commit = 0
-
-              if remote_updated != before_updated or remote_commit > before_commit:
-                  print(f"Отримано свіжі дані WG: {remote_updated}")
-                  subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False)
-                  break
-
-              time.sleep(30)
-          else:
-              print("Таймаут очікування data.json — продовжуємо з поточною базою.")
-          EOF
 
       - name: Set up Python
         uses: actions/setup-python@v5
