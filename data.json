@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 12:01 (Kyiv)",
+  "updated_at": "2027-01-02 13:01 (Kyiv)",
   "update_interval_hours": 1,
   "custom_roles": {
     "leader": "Лідер",
@@ -14,23 +14,24 @@
     "620208266": 4749,
     "562394510": 7932,
     "604675349": 586,
+    "690514718": 1281,
     "562754723": 25504,
     "671015079": 50,
-    "700292295": 2766,
+    "739903815": 587,
     "570336559": 8045,
     "544298549": 21380,
     "600287678": 14806,
     "657765813": 1012,
     "676576196": 3081,
     "591341254": 1138,
-    "739903815": 584,
+    "700292295": 2769,
     "684940361": 340,
     "681643723": 985,
     "749942605": 96,
     "600696659": 1894,
     "716994139": 443,
     "596200158": 9577,
-    "700831779": 724,
+    "700831779": 731,
     "724982117": 220,
     "726446951": 338,
     "602592748": 1522,
@@ -239,6 +240,12 @@
       "last_battles_seen": 2060,
       "week_afk_days": 0,
       "total_afk_days": 0
+    },
+    "690514718": {
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 1281,
+      "week_afk_days": 0,
+      "total_afk_days": 0
     }
   },
   "week_baseline": {
@@ -408,6 +415,11 @@
         "battles": 2060,
         "wins": 990,
         "damage_dealt": 2088812
+      },
+      "690514718": {
+        "battles": 1281,
+        "wins": 672,
+        "damage_dealt": 1838809
       }
     }
   },
@@ -460,6 +472,21 @@
         "total_afk_days": 0
       },
       {
+        "account_id": "739903815",
+        "nickname": "K1bog",
+        "role": "private",
+        "role_key": "private",
+        "battles": 587,
+        "wins": 258,
+        "damage_dealt": 434310,
+        "check_delta_battles": 3,
+        "weekly_battles": 13,
+        "weekly_wins": 3,
+        "weekly_dmg": 8394,
+        "week_afk_days": 1,
+        "total_afk_days": 1
+      },
+      {
         "account_id": "591341254",
         "nickname": "Anbrem22",
         "role": "private",
@@ -475,19 +502,19 @@
         "total_afk_days": 0
       },
       {
-        "account_id": "739903815",
-        "nickname": "K1bog",
+        "account_id": "700831779",
+        "nickname": "Player_7373040952",
         "role": "private",
         "role_key": "private",
-        "battles": 584,
-        "wins": 257,
-        "damage_dealt": 431918,
-        "check_delta_battles": 6,
-        "weekly_battles": 10,
+        "battles": 731,
+        "wins": 353,
+        "damage_dealt": 350157,
+        "check_delta_battles": 7,
+        "weekly_battles": 7,
         "weekly_wins": 2,
-        "weekly_dmg": 6002,
-        "week_afk_days": 1,
-        "total_afk_days": 1
+        "weekly_dmg": 3092,
+        "week_afk_days": 0,
+        "total_afk_days": 0
       },
       {
         "account_id": "544298549",
@@ -501,6 +528,21 @@
         "weekly_battles": 6,
         "weekly_wins": 2,
         "weekly_dmg": 2252,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
+        "account_id": "700292295",
+        "nickname": "KiLL_1481",
+        "role": "private",
+        "role_key": "private",
+        "battles": 2769,
+        "wins": 1415,
+        "damage_dealt": 4446490,
+        "check_delta_battles": 3,
+        "weekly_battles": 4,
+        "weekly_wins": 3,
+        "weekly_dmg": 8777,
         "week_afk_days": 0,
         "total_afk_days": 0
       },
@@ -561,21 +603,6 @@
         "weekly_battles": 1,
         "weekly_wins": 1,
         "weekly_dmg": 2312,
-        "week_afk_days": 0,
-        "total_afk_days": 0
-      },
-      {
-        "account_id": "700292295",
-        "nickname": "KiLL_1481",
-        "role": "private",
-        "role_key": "private",
-        "battles": 2766,
-        "wins": 1413,
-        "damage_dealt": 4441019,
-        "check_delta_battles": 0,
-        "weekly_battles": 1,
-        "weekly_wins": 1,
-        "weekly_dmg": 3306,
         "week_afk_days": 0,
         "total_afk_days": 0
       },
@@ -653,6 +680,21 @@
         "weekly_dmg": 0,
         "week_afk_days": 1,
         "total_afk_days": 1
+      },
+      {
+        "account_id": "690514718",
+        "nickname": "5674836",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1281,
+        "wins": 672,
+        "damage_dealt": 1838809,
+        "check_delta_battles": 0,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
       },
       {
         "account_id": "562754723",
@@ -790,21 +832,6 @@
         "total_afk_days": 1
       },
       {
-        "account_id": "700831779",
-        "nickname": "Player_7373040952",
-        "role": "private",
-        "role_key": "private",
-        "battles": 724,
-        "wins": 351,
-        "damage_dealt": 347065,
-        "check_delta_battles": 0,
-        "weekly_battles": 0,
-        "weekly_wins": 0,
-        "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
-      },
-      {
         "account_id": "724982117",
         "nickname": "pw_wq83",
         "role": "private",
@@ -918,9 +945,9 @@
   "last_week_winner": null,
   "best_week": {
     "period": "28.12 – 04.01.2027",
-    "players_count": 11,
-    "total_score": 164848,
-    "weekly_battles": 111,
+    "players_count": 12,
+    "total_score": 175821,
+    "weekly_battles": 124,
     "best_player": "Player_3337887374"
   },
   "title_cycle": {
@@ -1181,15 +1208,15 @@
       "nickname": "KiLL_1481",
       "role": "private",
       "role_key": "private",
-      "battles": 2766,
-      "wins": 1413,
-      "damage_dealt": 4441019,
-      "check_delta_battles": 0,
-      "winrate": 51.08,
+      "battles": 2769,
+      "wins": 1415,
+      "damage_dealt": 4446490,
+      "check_delta_battles": 3,
+      "winrate": 51.1,
       "avg_dmg": 1606,
       "survival_rate": 40.1,
       "joined_at": 1798568115,
-      "last_battle_time": 1798838348,
+      "last_battle_time": 1798885672,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
@@ -1267,6 +1294,24 @@
       "total_afk_days": 1
     },
     {
+      "account_id": "690514718",
+      "nickname": "5674836",
+      "role": "private",
+      "role_key": "private",
+      "battles": 1281,
+      "wins": 672,
+      "damage_dealt": 1838809,
+      "check_delta_battles": 0,
+      "winrate": 52.46,
+      "avg_dmg": 1435,
+      "survival_rate": 22.7,
+      "joined_at": 1798883883,
+      "last_battle_time": 1798884217,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
       "account_id": "591341254",
       "nickname": "Anbrem22",
       "role": "private",
@@ -1325,15 +1370,15 @@
       "nickname": "Player_7373040952",
       "role": "private",
       "role_key": "private",
-      "battles": 724,
-      "wins": 351,
-      "damage_dealt": 347065,
-      "check_delta_battles": 0,
-      "winrate": 48.48,
+      "battles": 731,
+      "wins": 353,
+      "damage_dealt": 350157,
+      "check_delta_battles": 7,
+      "winrate": 48.29,
       "avg_dmg": 479,
-      "survival_rate": 37.7,
+      "survival_rate": 37.5,
       "joined_at": 1798870505,
-      "last_battle_time": 1798870902,
+      "last_battle_time": 1798887578,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
@@ -1357,6 +1402,24 @@
       "total_afk_days": 1
     },
     {
+      "account_id": "739903815",
+      "nickname": "K1bog",
+      "role": "private",
+      "role_key": "private",
+      "battles": 587,
+      "wins": 258,
+      "damage_dealt": 434310,
+      "check_delta_battles": 3,
+      "winrate": 43.95,
+      "avg_dmg": 740,
+      "survival_rate": 28.3,
+      "joined_at": 1798634964,
+      "last_battle_time": 1798885518,
+      "leader_wins": 0,
+      "week_afk_days": 1,
+      "total_afk_days": 1
+    },
+    {
       "account_id": "604675349",
       "nickname": "viktor2016luk",
       "role": "private",
@@ -1370,24 +1433,6 @@
       "survival_rate": 38.6,
       "joined_at": 1777359215,
       "last_battle_time": 1796971900,
-      "leader_wins": 0,
-      "week_afk_days": 1,
-      "total_afk_days": 1
-    },
-    {
-      "account_id": "739903815",
-      "nickname": "K1bog",
-      "role": "private",
-      "role_key": "private",
-      "battles": 584,
-      "wins": 257,
-      "damage_dealt": 431918,
-      "check_delta_battles": 6,
-      "winrate": 44.01,
-      "avg_dmg": 740,
-      "survival_rate": 28.4,
-      "joined_at": 1798634964,
-      "last_battle_time": 1798882847,
       "leader_wins": 0,
       "week_afk_days": 1,
       "total_afk_days": 1
