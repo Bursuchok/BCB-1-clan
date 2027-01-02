@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 23:32 (Kyiv)",
+  "updated_at": "2027-01-02 04:22 (Kyiv)",
   "update_interval_hours": 1,
   "custom_roles": {
     "leader": "Лідер",
@@ -18,15 +18,15 @@
     "671015079": 50,
     "700292295": 2766,
     "570336559": 8045,
-    "657765813": 1012,
-    "600287678": 14806,
     "544298549": 21380,
+    "600287678": 14806,
+    "657765813": 1012,
     "676576196": 3081,
     "591341254": 1138,
     "739903815": 574,
     "684940361": 340,
     "681643723": 985,
-    "749942605": 94,
+    "749942605": 96,
     "600696659": 1894,
     "716994139": 443,
     "596200158": 9577,
@@ -36,186 +36,193 @@
     "744460656": 629,
     "552826865": 11680,
     "596215794": 126,
-    "618772725": 10016
+    "618772725": 10016,
+    "749198200": 189
   },
   "afk_tracker": {
     "596052736": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 14217,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 14230,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "602107394": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 3272,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "686781059": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 271,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "670901639": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 1535,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "562394510": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 7932,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "604675349": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 586,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "562754723": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 25504,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "671015079": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 50,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "700292295": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 2765,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 2766,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "570336559": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 8045,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "544298549": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 21374,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 21380,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "600287678": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 14806,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "657765813": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 1012,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "676576196": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 3081,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "591341254": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 1128,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 1138,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "739903815": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 574,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "684940361": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 340,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "681643723": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 982,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 985,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "749942605": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 94,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 96,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "600696659": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 1894,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "716994139": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 443,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "596200158": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 9560,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 9577,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "724982117": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 220,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "726446951": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 294,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 338,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "602592748": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 1522,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "744460656": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 629,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "552826865": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 11676,
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 11680,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
     "596215794": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 126,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     "618772725": {
-      "last_day_key": "2027-01-01",
+      "last_day_key": "2027-01-02",
       "last_battles_seen": 10016,
+      "week_afk_days": 1,
+      "total_afk_days": 1
+    },
+    "620208266": {
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 4749,
       "week_afk_days": 0,
       "total_afk_days": 0
     },
-    "620208266": {
-      "last_day_key": "2027-01-01",
-      "last_battles_seen": 4748,
+    "749198200": {
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 189,
       "week_afk_days": 0,
       "total_afk_days": 0
     }
@@ -372,6 +379,11 @@
         "battles": 4748,
         "wins": 2724,
         "damage_dealt": 8926388
+      },
+      "749198200": {
+        "battles": 189,
+        "wins": 99,
+        "damage_dealt": 243203
       }
     }
   },
@@ -484,6 +496,21 @@
         "total_afk_days": 0
       },
       {
+        "account_id": "749942605",
+        "nickname": "Wita221",
+        "role": "private",
+        "role_key": "private",
+        "battles": 96,
+        "wins": 55,
+        "damage_dealt": 85003,
+        "check_delta_battles": 2,
+        "weekly_battles": 2,
+        "weekly_wins": 1,
+        "weekly_dmg": 2703,
+        "week_afk_days": 0,
+        "total_afk_days": 0
+      },
+      {
         "account_id": "620208266",
         "nickname": "SmaiLLL_3",
         "role": "private",
@@ -491,7 +518,7 @@
         "battles": 4749,
         "wins": 2725,
         "damage_dealt": 8928700,
-        "check_delta_battles": 1,
+        "check_delta_battles": 0,
         "weekly_battles": 1,
         "weekly_wins": 1,
         "weekly_dmg": 2312,
@@ -506,7 +533,7 @@
         "battles": 2766,
         "wins": 1413,
         "damage_dealt": 4441019,
-        "check_delta_battles": 1,
+        "check_delta_battles": 0,
         "weekly_battles": 1,
         "weekly_wins": 1,
         "weekly_dmg": 3306,
@@ -525,8 +552,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "686781059",
@@ -540,8 +567,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "670901639",
@@ -555,8 +582,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "562394510",
@@ -570,8 +597,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "604675349",
@@ -585,8 +612,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "562754723",
@@ -600,8 +627,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "671015079",
@@ -615,8 +642,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "570336559",
@@ -630,23 +657,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
-      },
-      {
-        "account_id": "657765813",
-        "nickname": "anton2012_23",
-        "role": "private",
-        "role_key": "private",
-        "battles": 1012,
-        "wins": 440,
-        "damage_dealt": 731751,
-        "check_delta_battles": 0,
-        "weekly_battles": 0,
-        "weekly_wins": 0,
-        "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "600287678",
@@ -660,8 +672,23 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
+      },
+      {
+        "account_id": "657765813",
+        "nickname": "anton2012_23",
+        "role": "private",
+        "role_key": "private",
+        "battles": 1012,
+        "wins": 440,
+        "damage_dealt": 731751,
+        "check_delta_battles": 0,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "676576196",
@@ -675,8 +702,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "739903815",
@@ -690,8 +717,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "684940361",
@@ -705,23 +732,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
-      },
-      {
-        "account_id": "749942605",
-        "nickname": "Wita221",
-        "role": "private",
-        "role_key": "private",
-        "battles": 94,
-        "wins": 54,
-        "damage_dealt": 82300,
-        "check_delta_battles": 0,
-        "weekly_battles": 0,
-        "weekly_wins": 0,
-        "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "600696659",
@@ -735,8 +747,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "716994139",
@@ -750,8 +762,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "724982117",
@@ -765,8 +777,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "602592748",
@@ -780,8 +792,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "744460656",
@@ -795,8 +807,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "596215794",
@@ -810,8 +822,8 @@
         "weekly_battles": 0,
         "weekly_wins": 0,
         "weekly_dmg": 0,
-        "week_afk_days": 0,
-        "total_afk_days": 0
+        "week_afk_days": 1,
+        "total_afk_days": 1
       },
       {
         "account_id": "618772725",
@@ -821,6 +833,21 @@
         "battles": 10016,
         "wins": 4739,
         "damage_dealt": 8513178,
+        "check_delta_battles": 0,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 1,
+        "total_afk_days": 1
+      },
+      {
+        "account_id": "749198200",
+        "nickname": "Mak_Traher_NVK",
+        "role": "private",
+        "role_key": "private",
+        "battles": 189,
+        "wins": 99,
+        "damage_dealt": 243203,
         "check_delta_battles": 0,
         "weekly_battles": 0,
         "weekly_wins": 0,
@@ -837,9 +864,9 @@
   "last_week_winner": null,
   "best_week": {
     "period": "28.12 – 04.01.2027",
-    "players_count": 9,
-    "total_score": 156128,
-    "weekly_battles": 99,
+    "players_count": 10,
+    "total_score": 158834,
+    "weekly_battles": 101,
     "best_player": "Player_3337887374"
   },
   "title_cycle": {
@@ -894,8 +921,8 @@
       "joined_at": 1798540095,
       "last_battle_time": 1798803101,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "544298549",
@@ -930,8 +957,8 @@
       "joined_at": 1768470602,
       "last_battle_time": 1787748304,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "596052736",
@@ -984,8 +1011,8 @@
       "joined_at": 1798548946,
       "last_battle_time": 1795126448,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "596200158",
@@ -1020,8 +1047,8 @@
       "joined_at": 1798546505,
       "last_battle_time": 1798780897,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "562394510",
@@ -1038,8 +1065,8 @@
       "joined_at": 1768469560,
       "last_battle_time": 1774787468,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "620208266",
@@ -1049,7 +1076,7 @@
       "battles": 4749,
       "wins": 2725,
       "damage_dealt": 8928700,
-      "check_delta_battles": 1,
+      "check_delta_battles": 0,
       "winrate": 57.38,
       "avg_dmg": 1880,
       "survival_rate": 40.9,
@@ -1074,8 +1101,8 @@
       "joined_at": 1798550533,
       "last_battle_time": 1798664180,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "676576196",
@@ -1092,8 +1119,8 @@
       "joined_at": 1768641298,
       "last_battle_time": 1768539485,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "700292295",
@@ -1103,7 +1130,7 @@
       "battles": 2766,
       "wins": 1413,
       "damage_dealt": 4441019,
-      "check_delta_battles": 1,
+      "check_delta_battles": 0,
       "winrate": 51.08,
       "avg_dmg": 1606,
       "survival_rate": 40.1,
@@ -1128,8 +1155,8 @@
       "joined_at": 1768641925,
       "last_battle_time": 1789647732,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "670901639",
@@ -1146,8 +1173,8 @@
       "joined_at": 1768850750,
       "last_battle_time": 1783638502,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "602592748",
@@ -1164,8 +1191,8 @@
       "joined_at": 1768634864,
       "last_battle_time": 1777361902,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "591341254",
@@ -1200,8 +1227,8 @@
       "joined_at": 1798724582,
       "last_battle_time": 1798725248,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "681643723",
@@ -1236,8 +1263,8 @@
       "joined_at": 1798561146,
       "last_battle_time": 1798749222,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "604675349",
@@ -1254,8 +1281,8 @@
       "joined_at": 1777359215,
       "last_battle_time": 1796971900,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "739903815",
@@ -1272,8 +1299,8 @@
       "joined_at": 1798634964,
       "last_battle_time": 1798718899,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "716994139",
@@ -1290,8 +1317,8 @@
       "joined_at": 1768766446,
       "last_battle_time": 1792788690,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "684940361",
@@ -1308,8 +1335,8 @@
       "joined_at": 1798552926,
       "last_battle_time": 1798798436,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "726446951",
@@ -1344,8 +1371,8 @@
       "joined_at": 1798549992,
       "last_battle_time": 1798550322,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "724982117",
@@ -1361,6 +1388,24 @@
       "survival_rate": 49.1,
       "joined_at": 1798559786,
       "last_battle_time": 1798717178,
+      "leader_wins": 0,
+      "week_afk_days": 1,
+      "total_afk_days": 1
+    },
+    {
+      "account_id": "749198200",
+      "nickname": "Mak_Traher_NVK",
+      "role": "private",
+      "role_key": "private",
+      "battles": 189,
+      "wins": 99,
+      "damage_dealt": 243203,
+      "check_delta_battles": 0,
+      "winrate": 52.38,
+      "avg_dmg": 1287,
+      "survival_rate": 36.0,
+      "joined_at": 1798840086,
+      "last_battle_time": 1798813564,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
@@ -1380,23 +1425,23 @@
       "joined_at": 1779039298,
       "last_battle_time": 1796710200,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     },
     {
       "account_id": "749942605",
       "nickname": "Wita221",
       "role": "private",
       "role_key": "private",
-      "battles": 94,
-      "wins": 54,
-      "damage_dealt": 82300,
-      "check_delta_battles": 0,
-      "winrate": 57.45,
-      "avg_dmg": 876,
-      "survival_rate": 44.7,
+      "battles": 96,
+      "wins": 55,
+      "damage_dealt": 85003,
+      "check_delta_battles": 2,
+      "winrate": 57.29,
+      "avg_dmg": 885,
+      "survival_rate": 44.8,
       "joined_at": 1798539685,
-      "last_battle_time": 1798373670,
+      "last_battle_time": 1798840098,
       "leader_wins": 0,
       "week_afk_days": 0,
       "total_afk_days": 0
@@ -1416,8 +1461,8 @@
       "joined_at": 1798799782,
       "last_battle_time": 1798801519,
       "leader_wins": 0,
-      "week_afk_days": 0,
-      "total_afk_days": 0
+      "week_afk_days": 1,
+      "total_afk_days": 1
     }
   ]
 }
