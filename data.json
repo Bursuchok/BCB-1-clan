@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 11:08 (Kyiv)",
+  "updated_at": "2027-01-02 12:01 (Kyiv)",
   "update_interval_hours": 1,
   "custom_roles": {
     "leader": "Лідер",
@@ -23,7 +23,7 @@
     "657765813": 1012,
     "676576196": 3081,
     "591341254": 1138,
-    "739903815": 578,
+    "739903815": 584,
     "684940361": 340,
     "681643723": 985,
     "749942605": 96,
@@ -38,7 +38,8 @@
     "552826865": 11680,
     "596215794": 126,
     "618772725": 10016,
-    "749198200": 189
+    "749198200": 189,
+    "687808191": 2060
   },
   "afk_tracker": {
     "596052736": {
@@ -232,6 +233,12 @@
       "last_battles_seen": 724,
       "week_afk_days": 0,
       "total_afk_days": 0
+    },
+    "687808191": {
+      "last_day_key": "2027-01-02",
+      "last_battles_seen": 2060,
+      "week_afk_days": 0,
+      "total_afk_days": 0
     }
   },
   "week_baseline": {
@@ -396,6 +403,11 @@
         "battles": 724,
         "wins": 351,
         "damage_dealt": 347065
+      },
+      "687808191": {
+        "battles": 2060,
+        "wins": 990,
+        "damage_dealt": 2088812
       }
     }
   },
@@ -463,6 +475,21 @@
         "total_afk_days": 0
       },
       {
+        "account_id": "739903815",
+        "nickname": "K1bog",
+        "role": "private",
+        "role_key": "private",
+        "battles": 584,
+        "wins": 257,
+        "damage_dealt": 431918,
+        "check_delta_battles": 6,
+        "weekly_battles": 10,
+        "weekly_wins": 2,
+        "weekly_dmg": 6002,
+        "week_afk_days": 1,
+        "total_afk_days": 1
+      },
+      {
         "account_id": "544298549",
         "nickname": "hrenzinkas",
         "role": "private",
@@ -476,21 +503,6 @@
         "weekly_dmg": 2252,
         "week_afk_days": 0,
         "total_afk_days": 0
-      },
-      {
-        "account_id": "739903815",
-        "nickname": "K1bog",
-        "role": "private",
-        "role_key": "private",
-        "battles": 578,
-        "wins": 257,
-        "damage_dealt": 428344,
-        "check_delta_battles": 4,
-        "weekly_battles": 4,
-        "weekly_wins": 2,
-        "weekly_dmg": 2428,
-        "week_afk_days": 1,
-        "total_afk_days": 1
       },
       {
         "account_id": "552826865",
@@ -881,6 +893,21 @@
         "weekly_dmg": 0,
         "week_afk_days": 0,
         "total_afk_days": 0
+      },
+      {
+        "account_id": "687808191",
+        "nickname": "ghj862",
+        "role": "private",
+        "role_key": "private",
+        "battles": 2060,
+        "wins": 990,
+        "damage_dealt": 2088812,
+        "check_delta_battles": 0,
+        "weekly_battles": 0,
+        "weekly_wins": 0,
+        "weekly_dmg": 0,
+        "week_afk_days": 0,
+        "total_afk_days": 0
       }
     ]
   },
@@ -892,8 +919,8 @@
   "best_week": {
     "period": "28.12 – 04.01.2027",
     "players_count": 11,
-    "total_score": 161268,
-    "weekly_battles": 105,
+    "total_score": 164848,
+    "weekly_battles": 111,
     "best_player": "Player_3337887374"
   },
   "title_cycle": {
@@ -1168,6 +1195,24 @@
       "total_afk_days": 0
     },
     {
+      "account_id": "687808191",
+      "nickname": "ghj862",
+      "role": "private",
+      "role_key": "private",
+      "battles": 2060,
+      "wins": 990,
+      "damage_dealt": 2088812,
+      "check_delta_battles": 0,
+      "winrate": 48.06,
+      "avg_dmg": 1014,
+      "survival_rate": 20.0,
+      "joined_at": 1798881989,
+      "last_battle_time": 1798882573,
+      "leader_wins": 0,
+      "week_afk_days": 0,
+      "total_afk_days": 0
+    },
+    {
       "account_id": "600696659",
       "nickname": "Pavlo_552",
       "role": "private",
@@ -1334,15 +1379,15 @@
       "nickname": "K1bog",
       "role": "private",
       "role_key": "private",
-      "battles": 578,
+      "battles": 584,
       "wins": 257,
-      "damage_dealt": 428344,
-      "check_delta_battles": 4,
-      "winrate": 44.46,
-      "avg_dmg": 741,
-      "survival_rate": 28.7,
+      "damage_dealt": 431918,
+      "check_delta_battles": 6,
+      "winrate": 44.01,
+      "avg_dmg": 740,
+      "survival_rate": 28.4,
       "joined_at": 1798634964,
-      "last_battle_time": 1798880633,
+      "last_battle_time": 1798882847,
       "leader_wins": 0,
       "week_afk_days": 1,
       "total_afk_days": 1
